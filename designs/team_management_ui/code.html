@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ripple - Team Management</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#0df2f2",
+              "background-light": "#f5f8f8",
+              "background-dark": "#102222",
+              "surface-dark": "#183434",
+              "surface-light": "#e0e7e7",
+              "border-dark": "#316868",
+              "border-light": "#cbd5e1",
+              "text-subtle-dark": "#90cbcb",
+              "text-subtle-light": "#64748b",
+            },
+            fontFamily: {
+              "display": ["Inter", "sans-serif"]
+            },
+            borderRadius: {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display min-h-screen flex overflow-hidden">
+<!-- Sidebar -->
+<aside class="w-64 bg-surface-dark/50 border-r border-border-dark flex-shrink-0 flex flex-col justify-between hidden md:flex">
+<div class="flex flex-col gap-6 p-4">
+<!-- Brand -->
+<div class="flex items-center gap-3 px-2">
+<div class="bg-primary/20 rounded-lg p-2">
+<span class="material-symbols-outlined text-primary" style="font-size: 24px;">all_inclusive</span>
+</div>
+<div class="flex flex-col">
+<h1 class="text-slate-100 text-lg font-bold leading-tight">Ripple</h1>
+<p class="text-text-subtle-dark text-xs font-normal">Enterprise Platform</p>
+</div>
+</div>
+<!-- Navigation -->
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-text-subtle-dark hover:bg-white/5 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary/10 text-primary" href="#">
+<span class="material-symbols-outlined fill-1">group</span>
+<span class="text-sm font-medium">Team Management</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-text-subtle-dark hover:bg-white/5 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">folder_open</span>
+<span class="text-sm font-medium">Projects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-text-subtle-dark hover:bg-white/5 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">link</span>
+<span class="text-sm font-medium">Dependencies</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-text-subtle-dark hover:bg-white/5 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+</nav>
+</div>
+<div class="flex flex-col gap-4 p-4 border-t border-border-dark">
+<button class="flex items-center justify-center gap-2 w-full h-10 px-4 bg-primary text-background-dark rounded-lg text-sm font-bold hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined" style="font-size: 20px;">add</span>
+                Create Team
+            </button>
+<div class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-text-subtle-dark hover:bg-white/5 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-sm font-medium">Help &amp; Support</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-text-subtle-dark hover:bg-white/5 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+<span class="text-sm font-medium">Profile</span>
+</a>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col h-screen overflow-y-auto bg-background-light dark:bg-background-dark relative">
+<!-- Top Header Mobile -->
+<div class="md:hidden flex items-center justify-between p-4 bg-surface-dark border-b border-border-dark sticky top-0 z-20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">all_inclusive</span>
+<span class="text-white font-bold">Ripple</span>
+</div>
+<button class="text-white">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+<div class="flex-1 max-w-[1280px] w-full mx-auto px-6 py-8 flex flex-col gap-8">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="flex flex-col gap-2">
+<h1 class="text-3xl md:text-4xl font-black text-slate-900 dark:text-white tracking-tight">Team Management</h1>
+<p class="text-slate-500 dark:text-text-subtle-dark text-base max-w-2xl">
+                        Manage organizational structure, team ownership, and monitor cross-team visibility metrics to reduce dependency bottlenecks.
+                    </p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 h-10 px-4 bg-surface-dark border border-border-dark text-white rounded-lg text-sm font-medium hover:bg-white/5 transition-colors">
+<span class="material-symbols-outlined" style="font-size: 20px;">download</span>
+                        Export Report
+                    </button>
+<button class="flex items-center gap-2 h-10 px-4 bg-primary text-background-dark rounded-lg text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-colors">
+<span class="material-symbols-outlined" style="font-size: 20px;">add</span>
+                        Add New Team
+                    </button>
+</div>
+</div>
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+<div class="flex flex-col gap-1 p-5 rounded-xl border border-slate-200 dark:border-border-dark bg-white dark:bg-surface-dark/40 shadow-sm">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-text-subtle-dark text-sm font-medium">Total Teams</p>
+<span class="material-symbols-outlined text-text-subtle-dark" style="font-size: 20px;">groups</span>
+</div>
+<div class="flex items-end gap-2 mt-2">
+<p class="text-3xl font-bold text-slate-900 dark:text-white">24</p>
+<span class="text-emerald-500 text-sm font-medium mb-1 flex items-center">
+<span class="material-symbols-outlined" style="font-size: 16px;">arrow_upward</span> 2
+                        </span>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-5 rounded-xl border border-slate-200 dark:border-border-dark bg-white dark:bg-surface-dark/40 shadow-sm">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-text-subtle-dark text-sm font-medium">Active Members</p>
+<span class="material-symbols-outlined text-text-subtle-dark" style="font-size: 20px;">person</span>
+</div>
+<div class="flex items-end gap-2 mt-2">
+<p class="text-3xl font-bold text-slate-900 dark:text-white">148</p>
+<span class="text-emerald-500 text-sm font-medium mb-1 flex items-center">
+<span class="material-symbols-outlined" style="font-size: 16px;">arrow_upward</span> 5%
+                        </span>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-5 rounded-xl border border-slate-200 dark:border-border-dark bg-white dark:bg-surface-dark/40 shadow-sm">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-text-subtle-dark text-sm font-medium">Avg Visibility Score</p>
+<span class="material-symbols-outlined text-text-subtle-dark" style="font-size: 20px;">visibility</span>
+</div>
+<div class="flex items-end gap-2 mt-2">
+<p class="text-3xl font-bold text-slate-900 dark:text-white">85%</p>
+<span class="text-emerald-500 text-sm font-medium mb-1 flex items-center">
+<span class="material-symbols-outlined" style="font-size: 16px;">arrow_upward</span> 3%
+                        </span>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-5 rounded-xl border border-slate-200 dark:border-border-dark bg-white dark:bg-surface-dark/40 shadow-sm">
+<div class="flex items-center justify-between">
+<p class="text-slate-500 dark:text-text-subtle-dark text-sm font-medium">Critical Dependencies</p>
+<span class="material-symbols-outlined text-text-subtle-dark" style="font-size: 20px;">warning</span>
+</div>
+<div class="flex items-end gap-2 mt-2">
+<p class="text-3xl font-bold text-slate-900 dark:text-white">12</p>
+<span class="text-rose-500 text-sm font-medium mb-1 flex items-center">
+<span class="material-symbols-outlined" style="font-size: 16px;">arrow_downward</span> 4%
+                        </span>
+</div>
+</div>
+</div>
+<!-- Search and Filter Bar -->
+<div class="flex flex-col sm:flex-row gap-4">
+<div class="relative flex-1">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-text-subtle-dark">search</span>
+</div>
+<input class="block w-full pl-10 pr-3 py-3 border border-slate-200 dark:border-border-dark rounded-lg leading-5 bg-white dark:bg-surface-dark/50 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-text-subtle-dark focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary sm:text-sm" placeholder="Search teams, members, or projects..." type="text"/>
+</div>
+<div class="flex gap-2">
+<button class="inline-flex items-center px-4 py-2 border border-slate-200 dark:border-border-dark rounded-lg text-sm font-medium text-slate-700 dark:text-white bg-white dark:bg-surface-dark/50 hover:bg-slate-50 dark:hover:bg-white/5">
+<span class="material-symbols-outlined mr-2" style="font-size: 20px;">filter_list</span>
+                        Filters
+                    </button>
+<button class="inline-flex items-center px-4 py-2 border border-slate-200 dark:border-border-dark rounded-lg text-sm font-medium text-slate-700 dark:text-white bg-white dark:bg-surface-dark/50 hover:bg-slate-50 dark:hover:bg-white/5">
+<span class="material-symbols-outlined mr-2" style="font-size: 20px;">sort</span>
+                        Sort
+                    </button>
+</div>
+</div>
+<!-- Teams Table -->
+<div class="w-full overflow-hidden rounded-xl border border-slate-200 dark:border-border-dark bg-white dark:bg-background-dark shadow-sm">
+<div class="overflow-x-auto">
+<table class="min-w-full divide-y divide-slate-200 dark:divide-border-dark">
+<thead class="bg-slate-50 dark:bg-surface-dark">
+<tr>
+<th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-text-subtle-dark uppercase tracking-wider" scope="col">Team Name</th>
+<th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-text-subtle-dark uppercase tracking-wider" scope="col">Members</th>
+<th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-text-subtle-dark uppercase tracking-wider" scope="col">Ownership</th>
+<th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-text-subtle-dark uppercase tracking-wider" scope="col">Visibility Score</th>
+<th class="px-6 py-4 text-left text-xs font-semibold text-slate-500 dark:text-text-subtle-dark uppercase tracking-wider" scope="col">Status</th>
+<th class="relative px-6 py-4" scope="col">
+<span class="sr-only">Actions</span>
+</th>
+</tr>
+</thead>
+<tbody class="bg-white dark:bg-background-dark divide-y divide-slate-200 dark:divide-border-dark">
+<!-- Row 1 -->
+<tr class="hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors group cursor-pointer">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-sm">CI</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-slate-900 dark:text-white">Core Infrastructure</div>
+<div class="text-xs text-slate-500 dark:text-text-subtle-dark">Lead: Sarah J.</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a female team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuD526ntr3eJIJkBy8-bZF1mIA9-LL8ATpdRYl6T2l22b28pS6L0TMOCbd47PeSGBHnwkDs-YT-W1fMoE24BAOnlUsvdQv0mTW1Nk3qCqFpzi8oU2c17TVu6H-uUSSSNEhH0bvR6qeqYiQaNNW3HV6ck56vUQOK-Kd_GzCrmPXWqmK8BAR-6LGmOZHgaMfEqe96TDnZua-yM4JEJJUWRWUyPKVhKQxVe4BZAGkuRaK_tLoYtDsmUNP_6nWoVHauM371lDez8TGLTAA");'></div>
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a male team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCpeWVp--AJOKi6ND4AOAN5yI6vO-vzqasRCuIJwOAWFA_4duc0WYFaUBo5eiojGIXrYfkOn0Vk_OXz78pZZYh3yLj_qSwb6noPl5nAWrkH1q3RydgnqhdwaiPT6ZMzDBfEoefzXxgLaDxMtduGWM7Afl0NvSEebbwi2HFKsv_yOEShjMEk1414lt7ARdl3s8_ihKc7NhgCs8LY_PMmpzjWqWemRWAcD6SBZXeahSF4Sjq8xaPwlWdNTrhu8rH8PSaAJoc4VTaKJw");'></div>
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a male team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAH-LUFwysOugdpNAyCPii1ulL_aLmgUyCW3i_I0ui2dvrHp6-H6-IdHhxU939vitbNGvtafTFUg-_WhYXkIrhvXbemgStMqsbP5Q7lfuIrMgBjD6B7XnYTfv3vwgiZbEO6qRAelvxNUiPikAoLbHiWXWjG9e292zuZgZbsLvwmmF5uuNGxOmuznWRTSsFbwQeR1ILL0jfaK80SCGOT5B8j-Tzn7CncnGvAX7605ZSVaUJKrGt2AjNfu1RV69ghwYtezFatvjbXkQ");'></div>
+<div class="flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-white dark:ring-background-dark bg-slate-100 dark:bg-surface-dark text-xs font-medium text-slate-500 dark:text-white">+9</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800">Backend</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 border border-purple-200 dark:border-purple-800">API Gateway</span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<span class="text-sm font-bold text-slate-900 dark:text-white w-6">92</span>
+<div class="w-24 h-2 bg-slate-200 dark:bg-surface-dark rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 92%"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Active
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-slate-400 hover:text-slate-500 dark:text-slate-500 dark:hover:text-white">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors group cursor-pointer">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0 rounded-full bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white font-bold text-sm">FE</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-slate-900 dark:text-white">Frontend Experience</div>
+<div class="text-xs text-slate-500 dark:text-text-subtle-dark">Lead: Michael T.</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a female team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDAvoCM08hffVK_8YIWGORF12XXDxhxHPWuMm2jf0LWfuAAtzn7cIGyOyezfzOLYZ5rYIO1FWJmRxso1VOhr16K5aumFyeoVKSfNeNB3bDA9I2NCmK4FdgGfn3VcwhlSPuiPAsJ8m4kDuLrx9FKcNhTyJY1jqsvjiH__JnPpDgPretRzUn7yj6cQA5PfUg5My9ZTzYHIYh2xBPTOwoN6cPqb1fJ6dC1E53XDvnUGxNElUva_RvkW7Xsy6r-orH8bmgOwnblfW0TvQ");'></div>
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a male team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAPfYMQuPHqMxFsiSTVf0dNOBcWtsusV4KLE8Fi20fSSNMVNqSZYI_vHn99YjvvMMS5AXtaadudti2D-MNfZ2VZOelJO_qWbpExZYDRlE6aG9hR2kAnlsxW1z1bYz7QdJTqc1ktsAnDCBpaC5NMfmzlW3RekoFiFnc1nCKKU-II2Gtm8K830i14JEnL4SpC_0Ac0unvxgZBoZzzeM6_1B-Lgt8mqazLak--xw7g6_dAp6ICgdR38t1Px1sFsMTM7Z6pXOkD-oGmkg");'></div>
+<div class="flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-white dark:ring-background-dark bg-slate-100 dark:bg-surface-dark text-xs font-medium text-slate-500 dark:text-white">+6</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 border border-orange-200 dark:border-orange-800">Web Dashboard</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300 border border-teal-200 dark:border-teal-800">Mobile App</span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<span class="text-sm font-bold text-slate-900 dark:text-white w-6">88</span>
+<div class="w-24 h-2 bg-slate-200 dark:bg-surface-dark rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 88%"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Active
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-slate-400 hover:text-slate-500 dark:text-slate-500 dark:hover:text-white">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors group cursor-pointer">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-white font-bold text-sm">DE</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-slate-900 dark:text-white">Data Engineering</div>
+<div class="text-xs text-slate-500 dark:text-text-subtle-dark">Lead: Alex R.</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a male team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA7IPKj8UxhfuKqPwak4k10ZunUl9ufz0aEhZOLPXmOeKoQEVU_h6KhEj8Y2P4MEVdMwXhpQIWZHOWmQKYD7ZvDkNrrqa8SJYod9aL92KfAbwGoAnhYijDXN6uRMUHAJXZ_KnAiUNKuSCjjVpd1Ws6EHXcNkFYKkqSWO2x-cHuqzCo0uQFKQFjeAlYcxL-rkWn5QVVrb4WxqhC9ysk3wX-O3q_4A9hAeW_AKtgVzbR157CV8yoONCic8DRIFbkmIFTyEd04khK-bg");'></div>
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a female team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBeQFMrguD4hDBZ3thS915-4Q-BAOek3ZhVUzatZ8ZmCMSlZORLG7LgVg8NSF5W4En9siiSfYdZTsD5LEdxiMDj5G5EgIPwxsGNixFbTH5g8hN4rTHaIq1K2Hnej5ACfuSpjMaVPL_BRPQxb8j7xQ08-HugvrcDgrgvro2Mo5zFrx6txnBfKX3Uw1MeeIFi-WkYCoLg9BRHlcYl1zzImLqunDGA0kpAhMWjgJMOIHqoUK5lldtmsFVAbYZ5FlBPiYk7SrDziOZowg");'></div>
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a male team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBiM-2vIQqeSLttIjHhrnaRgiyTTo83cPh3b-HNH_lNXG1epNXfEHmuzxqCPtg-XM-c7WmATktmUCHQpDI2wXoajlt3Km_PAZ6uCox-t11CxaoxQqHgTWoJPoUcmMDkzyeDFE7_8dzqDE08kp7n8-aqDoGEU0eEI8vk9ZPSmVnKaWyQXLh5VAtqQlFHV0EmCSkx8hjPoLEVF970qnrBqUp2g0PiGYHmW47GdEZvoo88LatVVAV1pLpzcZVsVm9qEvzn88Q3jhzzDQ");'></div>
+<div class="flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-white dark:ring-background-dark bg-slate-100 dark:bg-surface-dark text-xs font-medium text-slate-500 dark:text-white">+12</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800">Pipeline</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-fuchsia-100 text-fuchsia-800 dark:bg-fuchsia-900/30 dark:text-fuchsia-300 border border-fuchsia-200 dark:border-fuchsia-800">Analytics</span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<span class="text-sm font-bold text-slate-900 dark:text-white w-6">76</span>
+<div class="w-24 h-2 bg-slate-200 dark:bg-surface-dark rounded-full overflow-hidden">
+<div class="h-full bg-rose-400" style="width: 76%"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-500/10 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
+<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                                        Blocked
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-slate-400 hover:text-slate-500 dark:text-slate-500 dark:hover:text-white">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors group cursor-pointer">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-sm">SC</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-slate-900 dark:text-white">Security &amp; Compliance</div>
+<div class="text-xs text-slate-500 dark:text-text-subtle-dark">Lead: Priyanca C.</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a female team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCneN43Ufa7ej2BkGiTK1eGSJKt0VbpZE9CuTRTM43mfpzCVQae_vqt-FJXL0pjDrNZs6iMXdu7tvkqDn11k6Vc6r-vykQD6VV5UtdOf7tTQqXxjMu4jxAOrVHal2Er3_x6HtMhbpOIhjUR456CI52kuXsgQvDGdbC-_h9pdRf0EodVzAhu9dPMKVGR7lAZ4khd_oZ7zu_iDgunA9iDgoro35GsUWvusNUmof8oNTSxsMJ3n1jZw0KDDM846KrGRYHQCzU491C9vw");'></div>
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a male team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuASnPAxNQt2Ox7WI4EOBVwazk1N-5nG3dJaXxPp0oBNMwXETa0XQfWsMusZZg7eBf_pLjnEPaaf9_pT4T19H2OCodukc_ftYdpkMgHRCAiWJ9AYw0QIDqFQyLwYFGRjxWEaNKGExjXtrZL1dUIAmsCzgIb5Ikl2N9OHAr-7P7xEZd2rMFH3_idRMNt3l9YyIVbzuMsdnsXXt5ZCRPlIbclXUTDPKww33gvEsnCyNHI2iqjq6aYMiZD0fDiEocbS6CPk9C5-q9M_Nw");'></div>
+<div class="flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-white dark:ring-background-dark bg-slate-100 dark:bg-surface-dark text-xs font-medium text-slate-500 dark:text-white">+4</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300 border border-red-200 dark:border-red-800">Auth</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800 dark:bg-slate-700/50 dark:text-slate-300 border border-slate-200 dark:border-slate-600">Audit Logs</span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<span class="text-sm font-bold text-slate-900 dark:text-white w-6">95</span>
+<div class="w-24 h-2 bg-slate-200 dark:bg-surface-dark rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 95%"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Active
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-slate-400 hover:text-slate-500 dark:text-slate-500 dark:hover:text-white">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-slate-50 dark:hover:bg-surface-dark/30 transition-colors group cursor-pointer">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<div class="h-10 w-10 flex-shrink-0 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-sm">DE</div>
+<div class="ml-4">
+<div class="text-sm font-medium text-slate-900 dark:text-white">DevOps Enablement</div>
+<div class="text-xs text-slate-500 dark:text-text-subtle-dark">Lead: Tom W.</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex -space-x-2 overflow-hidden">
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a male team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDaS3P2MejSEIKY8IZ34VlcLunYjQU_v-PUfjepcQeSGYfRa-GUZerE2YJW1i-JmkjiETVm8OvA0z7_bLFlWOYPWfLPn6iVZWnZqp4VNaknCRGVX8HoX2YNMOekrKh5DzeDNuFsUjO1DuTiKyp6aeATqFCf6_dqtUadSTKChjmrRUIYY4BPnUdrapgmRE4PcymczZuvoJs1yeKm7H7diwsR1h4A5PuQ1-UedTpP9kG2u6eQh_vU5rvrAA_ch9A7UpEDRWoBeT3l5w");'></div>
+<div class="bg-center bg-no-repeat bg-cover rounded-full h-8 w-8 ring-2 ring-white dark:ring-background-dark" data-alt="Portrait of a male team member" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBbfVX1PS9d4ST3BWkESSg-RvR_wCLKrKFEZVfhQRc1bYjV69sq_MIkY-UmWIJ6n3VmQWL9n7CsmsBSg3tJnD05MkQTJ8WhHzL5x69aobowXdcrc2QnUwz8YP0wqYTIf3PUdoFck_pzuyhaNF5bed48Rq_J80zj3fspA4D7DJI-kHYOZddoBXIX5pujIQj90oHi0glj1jKVKVEbxGy3xE14m2IKF1x_c4ahdWMKYpk6IxOdY4JgTd4RYogIDzYMe9KU8AAGivf-Pg");'></div>
+<div class="flex items-center justify-center h-8 w-8 rounded-full ring-2 ring-white dark:ring-background-dark bg-slate-100 dark:bg-surface-dark text-xs font-medium text-slate-500 dark:text-white">+7</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex flex-wrap gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-lime-100 text-lime-800 dark:bg-lime-900/30 dark:text-lime-300 border border-lime-200 dark:border-lime-800">CI/CD</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-sky-100 text-sky-800 dark:bg-sky-900/30 dark:text-sky-300 border border-sky-200 dark:border-sky-800">Cloud Ops</span>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center gap-3">
+<span class="text-sm font-bold text-slate-900 dark:text-white w-6">82</span>
+<div class="w-24 h-2 bg-slate-200 dark:bg-surface-dark rounded-full overflow-hidden">
+<div class="h-full bg-primary" style="width: 82%"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                        Active
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-slate-400 hover:text-slate-500 dark:text-slate-500 dark:hover:text-white">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-6 py-4 border-t border-slate-200 dark:border-border-dark flex items-center justify-between">
+<div class="text-sm text-slate-500 dark:text-text-subtle-dark">
+                        Showing <span class="font-medium text-slate-900 dark:text-white">1</span> to <span class="font-medium text-slate-900 dark:text-white">5</span> of <span class="font-medium text-slate-900 dark:text-white">24</span> teams
+                    </div>
+<div class="flex gap-2">
+<button class="px-3 py-1 border border-slate-200 dark:border-border-dark rounded-lg text-sm disabled:opacity-50 text-slate-600 dark:text-text-subtle-dark hover:bg-slate-50 dark:hover:bg-white/5" disabled="">Previous</button>
+<button class="px-3 py-1 border border-slate-200 dark:border-border-dark rounded-lg text-sm text-slate-600 dark:text-text-subtle-dark hover:bg-slate-50 dark:hover:bg-white/5">Next</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

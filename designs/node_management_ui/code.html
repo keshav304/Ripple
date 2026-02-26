@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Node Management UI - Ripple</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<!-- Material Icons -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Tailwind Config -->
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#0df2f2",
+              "primary-dark": "#0ababa",
+              "background-light": "#f5f8f8",
+              "background-dark": "#102222",
+              "surface-dark": "#162e2e",
+              "surface-border": "#224949",
+            },
+            fontFamily: {
+              "display": ["Inter", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        /* Custom scrollbar for dark theme matching */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #102222; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #224949; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #316868; 
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col">
+<!-- Main Container simulating a modal/slide-over view on a backdrop -->
+<div class="relative flex-1 flex overflow-hidden">
+<!-- Backdrop (Visual only, implying the rest of the app is behind) -->
+<div class="hidden lg:flex flex-1 flex-col p-8 opacity-20 pointer-events-none gap-6 select-none">
+<!-- Placeholder background content representing the complex graph/nodes behind -->
+<div class="w-full h-32 border border-primary/20 rounded-xl relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-r from-primary/5 to-transparent"></div>
+</div>
+<div class="flex gap-6 h-full">
+<div class="w-1/3 h-full border border-primary/20 rounded-xl"></div>
+<div class="w-2/3 h-full border border-primary/20 rounded-xl"></div>
+</div>
+</div>
+<!-- The Slide-over / Modal Panel -->
+<div class="w-full lg:w-[600px] xl:w-[720px] bg-background-light dark:bg-[#132828] h-full shadow-2xl border-l border-surface-border flex flex-col absolute right-0 top-0 bottom-0 z-10 transition-transform">
+<!-- Header -->
+<div class="px-6 py-5 border-b border-surface-border flex items-start justify-between bg-surface-dark/50 backdrop-blur-sm sticky top-0 z-20">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 text-primary/80 mb-1 text-xs font-semibold uppercase tracking-wider">
+<span class="material-symbols-outlined text-sm">hub</span>
+<span>Node Editor</span>
+</div>
+<h1 class="text-2xl font-bold text-slate-900 dark:text-white leading-tight">Implement Authentication Flow</h1>
+<p class="text-slate-500 dark:text-slate-400 text-sm">ID: RIPPLE-2492 • Updated 2 hours ago</p>
+</div>
+<div class="flex items-center gap-3">
+<button class="p-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-full transition-colors" title="Copy Link">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<button class="p-2 text-slate-400 hover:text-white hover:bg-white/5 rounded-full transition-colors" title="Close Panel">
+<span class="material-symbols-outlined text-[24px]">close</span>
+</button>
+</div>
+</div>
+<!-- Scrollable Content -->
+<div class="flex-1 overflow-y-auto px-6 py-6 custom-scrollbar">
+<div class="flex flex-col gap-8 max-w-[640px] mx-auto">
+<!-- Core Details Section -->
+<section class="flex flex-col gap-5">
+<label class="flex flex-col gap-2 group">
+<span class="text-sm font-medium text-slate-400 group-focus-within:text-primary transition-colors">Task Name</span>
+<input class="w-full bg-surface-dark border border-surface-border rounded-lg px-4 py-3 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all font-medium" type="text" value="Implement Authentication Flow"/>
+</label>
+<div class="grid grid-cols-2 gap-5">
+<label class="flex flex-col gap-2 group">
+<span class="text-sm font-medium text-slate-400 group-focus-within:text-primary transition-colors">Status</span>
+<div class="relative">
+<select class="w-full bg-surface-dark border border-surface-border rounded-lg px-4 py-3 pr-10 text-slate-100 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none transition-all cursor-pointer">
+<option>In Progress</option>
+<option>Backlog</option>
+<option>Review</option>
+<option>Done</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-slate-400 pointer-events-none">expand_more</span>
+</div>
+</label>
+<label class="flex flex-col gap-2 group">
+<span class="text-sm font-medium text-slate-400 group-focus-within:text-primary transition-colors">Priority</span>
+<div class="relative">
+<div class="absolute left-3 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-orange-500"></div>
+<select class="w-full bg-surface-dark border border-surface-border rounded-lg pl-8 pr-10 py-3 text-slate-100 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary appearance-none transition-all cursor-pointer">
+<option>High</option>
+<option>Medium</option>
+<option>Low</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-slate-400 pointer-events-none">expand_more</span>
+</div>
+</label>
+</div>
+</section>
+<!-- Rich Text Description -->
+<section class="flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="text-sm font-medium text-slate-400">Description</span>
+<div class="flex gap-1">
+<button class="p-1 text-slate-400 hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]">format_bold</span></button>
+<button class="p-1 text-slate-400 hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]">format_italic</span></button>
+<button class="p-1 text-slate-400 hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]">list</span></button>
+<button class="p-1 text-slate-400 hover:text-primary transition-colors"><span class="material-symbols-outlined text-[18px]">link</span></button>
+</div>
+</div>
+<div class="bg-surface-dark border border-surface-border rounded-lg min-h-[160px] p-4 text-slate-300 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all">
+<p class="leading-relaxed">This task involves setting up the OAuth2 provider integration and ensuring the JWT token handling is secure. We need to:</p>
+<ul class="list-disc list-inside mt-2 space-y-1 text-slate-400">
+<li>Configure Identity Provider</li>
+<li>Implement refresh token rotation</li>
+<li>Add unit tests for the auth middleware</li>
+</ul>
+</div>
+</section>
+<!-- People & Teams -->
+<section class="grid grid-cols-1 md:grid-cols-2 gap-5 p-5 bg-surface-dark/30 rounded-xl border border-surface-border border-dashed">
+<label class="flex flex-col gap-2 group">
+<span class="text-sm font-medium text-slate-400 group-focus-within:text-primary transition-colors">Owner</span>
+<div class="flex items-center gap-3 bg-surface-dark border border-surface-border rounded-lg p-2 pr-4 focus-within:border-primary transition-all">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="User Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAbxbINJPMTBc-t1ZZ7MWp91bzs_jZ71fkajVyzcY3hlrO-iuWpQupEZ7vUHIwUxNwfEFG9_mWnzXklR5s4HJJa3F7TNq2IgLRwoOeEPC84M3p6HPZ3Pczu4uPmGRJJ9kQmJowYi47CqfQIWjMJyle0EERQMzpm0aLljI5J6y9erFWyUqd_3LKGyucgCvuuL4YI3O0A8EUSPoOWDmglkKfBozVasBSZIXoArpr8wzvFz5HndBZSlWgrFif4bkvzThgD9iwbvsbmYw"/>
+<input class="bg-transparent w-full text-slate-200 outline-none text-sm placeholder-slate-600" type="text" value="Sarah Jenkins"/>
+</div>
+</label>
+<label class="flex flex-col gap-2 group">
+<span class="text-sm font-medium text-slate-400 group-focus-within:text-primary transition-colors">Team</span>
+<div class="flex items-center gap-3 bg-surface-dark border border-surface-border rounded-lg p-2 pr-4 focus-within:border-primary transition-all">
+<div class="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">group</span>
+</div>
+<input class="bg-transparent w-full text-slate-200 outline-none text-sm placeholder-slate-600" type="text" value="Platform Security"/>
+</div>
+</label>
+</section>
+<hr class="border-surface-border"/>
+<!-- Dependencies & Relationships -->
+<section class="flex flex-col gap-6">
+<div class="flex items-center justify-between">
+<h3 class="text-lg font-semibold text-white">Dependencies &amp; Flow</h3>
+<button class="text-xs text-primary hover:text-primary-dark font-medium flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">add_link</span>
+                                Add Relationship
+                            </button>
+</div>
+<!-- Parent Task -->
+<div class="flex flex-col gap-2">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+                                Parent Node
+                             </span>
+<div class="flex items-center justify-between bg-surface-dark border border-surface-border rounded-lg p-3 hover:border-primary/50 transition-colors cursor-pointer group">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 bg-purple-500/20 text-purple-400 rounded-md flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">account_tree</span>
+</div>
+<div>
+<p class="text-sm font-medium text-slate-200 group-hover:text-primary transition-colors">Backend Architecture Overhaul</p>
+<p class="text-xs text-slate-500">RIPPLE-2000 • In Progress</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-slate-500 group-hover:text-primary">open_in_new</span>
+</div>
+</div>
+<!-- Blocking / Blocked By Container -->
+<div class="flex flex-col gap-4 relative">
+<!-- Vertical connector line decoration -->
+<div class="absolute left-[19px] top-8 bottom-8 w-px bg-surface-border/50 border-l border-dashed border-slate-700"></div>
+<!-- Blocked By (Inputs) -->
+<div class="flex flex-col gap-3 relative z-10">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1 pl-1">
+<span class="material-symbols-outlined text-[14px] rotate-90">arrow_left_alt</span>
+                                    Blocked By (Inputs)
+                                </span>
+<div class="ml-4 flex items-center justify-between bg-surface-dark/50 border border-surface-border rounded-lg p-3 hover:bg-surface-dark transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-green-500"></div>
+<span class="text-sm text-slate-300 group-hover:text-white line-through decoration-slate-500">Database Schema Finalization</span>
+</div>
+<span class="text-xs px-2 py-1 bg-green-500/10 text-green-400 rounded border border-green-500/20">Completed</span>
+</div>
+<!-- Add new blocker input -->
+<div class="ml-4 relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-[18px]">search</span>
+<input class="w-full bg-[#0d1c1c] border border-surface-border rounded-lg py-2.5 pl-10 pr-4 text-sm text-slate-300 placeholder-slate-600 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Search task to link as blocker..." type="text"/>
+</div>
+</div>
+<!-- Blocks (Outputs) -->
+<div class="flex flex-col gap-3 relative z-10 pt-2">
+<span class="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1 pl-1">
+<span class="material-symbols-outlined text-[14px]">arrow_right_alt</span>
+                                    Blocking (Outputs)
+                                </span>
+<div class="ml-4 flex items-center justify-between bg-surface-dark border border-surface-border rounded-lg p-3 hover:border-red-500/50 transition-colors group">
+<div class="flex items-center gap-3">
+<div class="w-2 h-2 rounded-full bg-slate-500"></div>
+<div>
+<p class="text-sm text-slate-200 font-medium">Frontend Login Page</p>
+<p class="text-xs text-red-400 mt-0.5 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">warning</span>
+                                                Blocked by this task
+                                            </p>
+</div>
+</div>
+<button class="text-slate-500 hover:text-red-400"><span class="material-symbols-outlined text-[18px]">link_off</span></button>
+</div>
+</div>
+</div>
+</section>
+<!-- Spacing -->
+<div class="h-10"></div>
+</div>
+</div>
+<!-- Footer Actions -->
+<div class="px-6 py-4 border-t border-surface-border bg-surface-dark/80 backdrop-blur-md sticky bottom-0 z-20 flex justify-between items-center">
+<button class="text-slate-400 hover:text-red-400 text-sm font-medium flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-red-500/5 transition-colors">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+                    Delete Node
+                </button>
+<div class="flex items-center gap-3">
+<button class="px-5 py-2.5 rounded-lg text-slate-300 hover:text-white font-medium text-sm transition-colors hover:bg-white/5">
+                        Cancel
+                    </button>
+<button class="px-6 py-2.5 rounded-lg bg-primary hover:bg-primary-dark text-background-dark font-bold text-sm shadow-lg shadow-primary/20 transition-all transform hover:scale-[1.02] active:scale-[0.98]">
+                        Save Changes
+                    </button>
+</div>
+</div>
+</div>
+</div>
+</body></html>

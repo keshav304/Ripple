@@ -1,3 +1,4 @@
+-- migrate: no-transaction
 -- ═══════════════════════════════════════════════════════════════════
 -- Migration 002: Edge State Machine Invariants & Performance Indexes
 -- ═══════════════════════════════════════════════════════════════════

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ripple - Stale Dependencies</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0df2f2",
+                        "background-light": "#f5f8f8",
+                        "background-dark": "#102222",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col overflow-x-hidden">
+<!-- Top Navigation -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 bg-white dark:bg-[#152929] px-6 py-3 sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-slate-900 dark:text-white">
+<div class="size-6 text-primary">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C25.7818 14.2173 33.7827 22.2182 44 24C33.7827 25.7818 25.7818 33.7827 24 44C22.2182 33.7827 14.2173 25.7818 4 24C14.2173 22.2182 22.2182 14.2173 24 4Z" fill="currentColor"></path>
+</svg>
+</div>
+<h2 class="text-lg font-bold leading-tight tracking-[-0.015em]">Ripple</h2>
+</div>
+<label class="hidden md:flex flex-col min-w-40 !h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full relative group">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-500 dark:text-slate-400 group-focus-within:text-primary transition-colors">search</span>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg focus:outline-0 focus:ring-1 focus:ring-primary border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-[#1e3636] placeholder:text-slate-500 dark:placeholder:text-slate-400 pl-10 pr-4 text-sm font-normal leading-normal transition-all" placeholder="Search dependencies..." value=""/>
+</div>
+</label>
+</div>
+<div class="flex items-center justify-end gap-6">
+<nav class="hidden lg:flex items-center gap-6">
+<a class="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Dashboard</a>
+<a class="text-slate-900 dark:text-white text-sm font-medium leading-normal" href="#">Dependencies</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Teams</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Settings</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="flex items-center justify-center rounded-lg h-9 px-4 bg-primary hover:bg-cyan-300 text-[#102323] text-sm font-bold leading-normal tracking-[0.015em] transition-colors shadow-lg shadow-cyan-500/20">
+<span class="truncate">New Dependency</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-9 ring-2 ring-slate-200 dark:ring-slate-700" data-alt="User profile avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBRsDE1k7XAHW63a88XqTsWPhxC4gsVCGFj5XeO7AGErWft85EmfCvY2qv2W_EygP1kzRlJ-88ugn2dO_KNj9nfHIe2XTRXXJhLc0jfSQ4HoRUSOcLbu-3r9Lj134iSgrMyIkzIA7WhxQs4hP_tRdUVLhYXSvt4SoXVCIu13Yublqz0Hwos9-Ddgtv3zRX--ClV0740rIT-DxcZ9Uytbtvn7uu3CSalzOpE0CbvonRSxg1RNfSJEhMLSSaRPqtIIJBHEu1U5RN8Ew");'></div>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 px-6 py-8 md:px-10 lg:px-40 w-full max-w-[1920px] mx-auto">
+<!-- Header Section -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-8">
+<div class="flex flex-col gap-2 max-w-2xl">
+<div class="flex items-center gap-3">
+<h1 class="text-slate-900 dark:text-white text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em]">Stale Dependencies</h1>
+<span class="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-500/10 text-orange-500 border border-orange-500/20">
+                        Hygiene Check
+                    </span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-base font-normal leading-normal">
+                    Review and clean up blocked work items that haven't been updated recently to maintain project hygiene.
+                </p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-[#1e3636] hover:bg-slate-300 dark:hover:bg-[#2a4a4a] text-slate-700 dark:text-slate-200 rounded-lg text-sm font-medium transition-colors border border-transparent dark:border-slate-700">
+<span class="material-symbols-outlined text-[20px]">file_download</span>
+                    Export Report
+                </button>
+</div>
+</div>
+<!-- Metrics Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+<div class="flex flex-col gap-1 rounded-xl p-5 bg-white dark:bg-[#152929] border border-slate-200 dark:border-[#2a4a4a] shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-4xl text-primary">inventory_2</span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Total Stale Items</p>
+<div class="flex items-end gap-2 mt-1">
+<p class="text-slate-900 dark:text-white text-3xl font-bold leading-none">142</p>
+<span class="text-emerald-500 text-sm font-medium mb-1 flex items-center">
+<span class="material-symbols-outlined text-sm mr-0.5">trending_up</span>
+                        12%
+                    </span>
+</div>
+</div>
+<div class="flex flex-col gap-1 rounded-xl p-5 bg-white dark:bg-[#152929] border border-slate-200 dark:border-[#2a4a4a] shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-4xl text-red-500">warning</span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">High Risk Impact</p>
+<div class="flex items-end gap-2 mt-1">
+<p class="text-slate-900 dark:text-white text-3xl font-bold leading-none">28</p>
+<span class="text-red-500 text-sm font-medium mb-1 flex items-center">
+<span class="material-symbols-outlined text-sm mr-0.5">trending_up</span>
+                        5%
+                    </span>
+</div>
+</div>
+<div class="flex flex-col gap-1 rounded-xl p-5 bg-white dark:bg-[#152929] border border-slate-200 dark:border-[#2a4a4a] shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-4xl text-orange-500">history</span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Avg. Stale Age</p>
+<div class="flex items-end gap-2 mt-1">
+<p class="text-slate-900 dark:text-white text-3xl font-bold leading-none">24d</p>
+<span class="text-emerald-500 text-sm font-medium mb-1 flex items-center">
+<span class="material-symbols-outlined text-sm mr-0.5">trending_down</span>
+                        2d
+                    </span>
+</div>
+</div>
+<div class="flex flex-col gap-1 rounded-xl p-5 bg-white dark:bg-[#152929] border border-slate-200 dark:border-[#2a4a4a] shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-4xl text-emerald-500">check_circle</span>
+</div>
+<p class="text-slate-500 dark:text-slate-400 text-sm font-medium">Resolved This Week</p>
+<div class="flex items-end gap-2 mt-1">
+<p class="text-slate-900 dark:text-white text-3xl font-bold leading-none">15</p>
+<span class="text-emerald-500 text-sm font-medium mb-1 flex items-center">
+<span class="material-symbols-outlined text-sm mr-0.5">trending_up</span>
+                        8%
+                    </span>
+</div>
+</div>
+</div>
+<!-- Filter Bar -->
+<div class="flex flex-wrap items-center gap-3 mb-6">
+<div class="relative group">
+<button class="flex h-9 items-center justify-center gap-x-2 rounded-lg bg-white dark:bg-[#1e3636] hover:bg-slate-50 dark:hover:bg-[#2a4a4a] border border-slate-200 dark:border-[#385858] pl-3 pr-2 transition-colors">
+<p class="text-slate-700 dark:text-slate-200 text-sm font-medium leading-normal">Risk: All</p>
+<span class="material-symbols-outlined text-slate-500 dark:text-slate-400 text-[20px]">arrow_drop_down</span>
+</button>
+</div>
+<div class="relative group">
+<button class="flex h-9 items-center justify-center gap-x-2 rounded-lg bg-white dark:bg-[#1e3636] hover:bg-slate-50 dark:hover:bg-[#2a4a4a] border border-slate-200 dark:border-[#385858] pl-3 pr-2 transition-colors">
+<p class="text-slate-700 dark:text-slate-200 text-sm font-medium leading-normal">Age: &gt; 14 days</p>
+<span class="material-symbols-outlined text-slate-500 dark:text-slate-400 text-[20px]">arrow_drop_down</span>
+</button>
+</div>
+<div class="relative group">
+<button class="flex h-9 items-center justify-center gap-x-2 rounded-lg bg-white dark:bg-[#1e3636] hover:bg-slate-50 dark:hover:bg-[#2a4a4a] border border-slate-200 dark:border-[#385858] pl-3 pr-2 transition-colors">
+<p class="text-slate-700 dark:text-slate-200 text-sm font-medium leading-normal">Teams: All</p>
+<span class="material-symbols-outlined text-slate-500 dark:text-slate-400 text-[20px]">arrow_drop_down</span>
+</button>
+</div>
+<div class="h-6 w-px bg-slate-300 dark:bg-slate-700 mx-1"></div>
+<button class="text-primary hover:text-cyan-300 text-sm font-medium transition-colors">Clear all filters</button>
+</div>
+<!-- Data Table -->
+<div class="w-full bg-white dark:bg-[#152929] rounded-xl border border-slate-200 dark:border-[#2a4a4a] overflow-hidden shadow-sm">
+<!-- Table Header -->
+<div class="grid grid-cols-[auto_3fr_1.5fr_1fr_1fr_1.5fr] gap-4 px-6 py-3 border-b border-slate-200 dark:border-[#2a4a4a] bg-slate-50 dark:bg-[#1a3030]">
+<div class="flex items-center">
+<input class="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#1e3636] text-primary focus:ring-primary h-4 w-4 cursor-pointer" type="checkbox"/>
+</div>
+<div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Dependency / Blocker</div>
+<div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Owner</div>
+<div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Stale Age</div>
+<div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Risk Level</div>
+<div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 text-right">Actions</div>
+</div>
+<!-- Table Rows -->
+<div class="divide-y divide-slate-200 dark:divide-[#2a4a4a]">
+<!-- Row 1 -->
+<div class="grid grid-cols-[auto_3fr_1.5fr_1fr_1fr_1.5fr] gap-4 px-6 py-4 items-center hover:bg-slate-50 dark:hover:bg-[#1e3636] transition-colors group">
+<div class="flex items-center">
+<input class="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#1e3636] text-primary focus:ring-primary h-4 w-4 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-slate-900 dark:text-white">API Gateway Refactor</span>
+<span class="bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">RPL-2049</span>
+</div>
+<p class="text-sm text-slate-500 dark:text-slate-400 truncate">Blocked by: <span class="text-slate-700 dark:text-slate-300 font-medium">Authentication Service v2</span></p>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-cover" data-alt="Owner avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDpYA1nXaMVnGKtRBuqqTjM7_0chzokFLqDXubiT-x5ySAlh0QrAttVXraSNONLrNmd3FBWS1wqOgP-90Y1ToQQiufHnqXR7_Il6KpxVVlPs6REkOwzu-FfB3xTtDhhaONozAtTfhPlBRJ2sAFYCbga5A8RSPZ1e9bBQHFG3Uc0wYuM6r8dn2Y1mY_iMNrnbmMFrVIdFoXbDT1BAmhpN4VQVJ1ENKHsv2L-TJLq4CHa5btJMRl8W_S_IyzDQf6VBoPg4HOi9GYlnA");'></div>
+<span class="text-sm text-slate-700 dark:text-slate-300">Core Backend</span>
+</div>
+<div>
+<span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20">
+                            42 days
+                        </span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<div class="h-2 w-2 rounded-full bg-red-500"></div>
+<span class="text-sm font-medium text-slate-700 dark:text-slate-300">High</span>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Archive">
+<span class="material-symbols-outlined text-[20px]">archive</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Re-link">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg transition-colors border border-primary/20">
+                            Resolve
+                        </button>
+</div>
+</div>
+<!-- Row 2 -->
+<div class="grid grid-cols-[auto_3fr_1.5fr_1fr_1fr_1.5fr] gap-4 px-6 py-4 items-center hover:bg-slate-50 dark:hover:bg-[#1e3636] transition-colors group">
+<div class="flex items-center">
+<input class="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#1e3636] text-primary focus:ring-primary h-4 w-4 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-slate-900 dark:text-white">Mobile SDK Update</span>
+<span class="bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">RPL-3102</span>
+</div>
+<p class="text-sm text-slate-500 dark:text-slate-400 truncate">Blocked by: <span class="text-slate-700 dark:text-slate-300 font-medium">iOS Push Notification Certs</span></p>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-cover" data-alt="Owner avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuDiW6cEiT6yICnqnStvSoxiUEf0EUCDxm0y3PFAbj_w_d91S6v2pPoXYEyoGPNXthQvTyIVk9Ng51IR6RB5SUXYCtuqBINltLIszF_udtOr6M__sQTNV6VaOT8hG0kAAFROknSz4nqvdpjqhgl47JOyqrQXH8T-GNx7DoanjRX-d-jfTzrC3o-UjkuN1UNhwAyW72rLQ4rKp9D_lq_dbqqKyzH1Qj1VhKcTQ7wCNMqWfEL_Mt9R8sErTtphXUkgsFosbnzZJXQkTg");'></div>
+<span class="text-sm text-slate-700 dark:text-slate-300">Mobile Team</span>
+</div>
+<div>
+<span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-orange-500/10 text-orange-500 dark:text-orange-400 border border-orange-500/20">
+                            18 days
+                        </span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<div class="h-2 w-2 rounded-full bg-orange-500"></div>
+<span class="text-sm font-medium text-slate-700 dark:text-slate-300">Medium</span>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Archive">
+<span class="material-symbols-outlined text-[20px]">archive</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Re-link">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg transition-colors border border-primary/20">
+                            Resolve
+                        </button>
+</div>
+</div>
+<!-- Row 3 -->
+<div class="grid grid-cols-[auto_3fr_1.5fr_1fr_1fr_1.5fr] gap-4 px-6 py-4 items-center hover:bg-slate-50 dark:hover:bg-[#1e3636] transition-colors group">
+<div class="flex items-center">
+<input class="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#1e3636] text-primary focus:ring-primary h-4 w-4 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-slate-900 dark:text-white">Search Index Rebuild</span>
+<span class="bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">RPL-1109</span>
+</div>
+<p class="text-sm text-slate-500 dark:text-slate-400 truncate">Blocked by: <span class="text-slate-700 dark:text-slate-300 font-medium">ElasticSearch Migration</span></p>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-cover" data-alt="Owner avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBqDsH-Y0UN2hPhnxr4fhnHvsYDeFPev4NXnFE60xU2DesnGN9GGZWYnDeX-_E6cUikMoFmAkCPi4ii5aG51sq_64HKHn16np5YuMp7JFmueKpyVWSHKSgc9MR2W51B3IPBI-bU9Up0f1pt-_D_MZAaHHSklvN_JCXXFzQ9gV5Qoks2Q7whmFC2RgXffAppQTcoMrbSlngnKw_9VJv05L7NwjI9eJ5-Q7fG5V4v3B7JbOVIsIGEdjmMZ-f22RnGWF_aIIQ4xKwyDA");'></div>
+<span class="text-sm text-slate-700 dark:text-slate-300">Infra Squad</span>
+</div>
+<div>
+<span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20">
+                            12 days
+                        </span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<div class="h-2 w-2 rounded-full bg-yellow-400"></div>
+<span class="text-sm font-medium text-slate-700 dark:text-slate-300">Low</span>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Archive">
+<span class="material-symbols-outlined text-[20px]">archive</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Re-link">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg transition-colors border border-primary/20">
+                            Resolve
+                        </button>
+</div>
+</div>
+<!-- Row 4 -->
+<div class="grid grid-cols-[auto_3fr_1.5fr_1fr_1fr_1.5fr] gap-4 px-6 py-4 items-center hover:bg-slate-50 dark:hover:bg-[#1e3636] transition-colors group">
+<div class="flex items-center">
+<input class="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#1e3636] text-primary focus:ring-primary h-4 w-4 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-slate-900 dark:text-white">Legacy DB Decommission</span>
+<span class="bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">RPL-4410</span>
+</div>
+<p class="text-sm text-slate-500 dark:text-slate-400 truncate">Blocked by: <span class="text-slate-700 dark:text-slate-300 font-medium">Data Archive Policy Approval</span></p>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-cover" data-alt="Owner avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAnJ69J9CJd-NMbVFRYlgaJCyT5NYUC5y25d1uq4fBnI3g-EUKRs5B1HapPe3dbSk1nBZHa_4D_Xfqhjqkgf7-NCrFtKnLXPZWnlQN_ojZAc-2IuFFn4s2zPpnbEPLhcTc7CyXZn1I8FaeE42tQhykFW5yfH8G510tPFVYjl-OoEoltJwz8YDqizoO_kiX-Lm30fpOm0Hk-pqka4VSsDQbJvlVkq-xRiq4PE3241wC_Ap1olbEB1l3cPox_OVj6SwcglPAbNEKa_g");'></div>
+<span class="text-sm text-slate-700 dark:text-slate-300">Data Gov</span>
+</div>
+<div>
+<span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-red-500/10 text-red-500 dark:text-red-400 border border-red-500/20">
+                            65 days
+                        </span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<div class="h-2 w-2 rounded-full bg-red-500"></div>
+<span class="text-sm font-medium text-slate-700 dark:text-slate-300">High</span>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Archive">
+<span class="material-symbols-outlined text-[20px]">archive</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Re-link">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg transition-colors border border-primary/20">
+                            Resolve
+                        </button>
+</div>
+</div>
+<!-- Row 5 -->
+<div class="grid grid-cols-[auto_3fr_1.5fr_1fr_1fr_1.5fr] gap-4 px-6 py-4 items-center hover:bg-slate-50 dark:hover:bg-[#1e3636] transition-colors group">
+<div class="flex items-center">
+<input class="rounded border-slate-300 dark:border-slate-600 bg-white dark:bg-[#1e3636] text-primary focus:ring-primary h-4 w-4 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="font-semibold text-slate-900 dark:text-white">Marketing Landing Page</span>
+<span class="bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-700">RPL-5012</span>
+</div>
+<p class="text-sm text-slate-500 dark:text-slate-400 truncate">Blocked by: <span class="text-slate-700 dark:text-slate-300 font-medium">Hero Image Assets</span></p>
+</div>
+<div class="flex items-center gap-2">
+<div class="size-6 rounded-full bg-cover" data-alt="Owner avatar" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAA8aRTnfe7CMlTa394cTDUnZFMnaroPqZkEyCkJvVc-W-595KxlOjvPVi5DJd-6qww-9UNsBOGMqJOH5hh0FhoSBF_7TBMlx-M6B7iuKkdkSkwSNDWajm9lEiC7w0VWKpkQzzWZo4XRBUBT5cqB5SGDN1rMuZjs3033JBI9LXo8U1x-MZSvnsmMmM3aXnSwt7UlHuXVFe1w847T0mYDnqnRmNB_7i57fdw_SxDT1IwmMgIMym94wU9ELqviLTetcjBnjhKxWwMjQ");'></div>
+<span class="text-sm text-slate-700 dark:text-slate-300">Design</span>
+</div>
+<div>
+<span class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-slate-500/10 text-slate-500 dark:text-slate-400 border border-slate-500/20">
+                            7 days
+                        </span>
+</div>
+<div>
+<div class="flex items-center gap-1.5">
+<div class="h-2 w-2 rounded-full bg-yellow-400"></div>
+<span class="text-sm font-medium text-slate-700 dark:text-slate-300">Low</span>
+</div>
+</div>
+<div class="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Archive">
+<span class="material-symbols-outlined text-[20px]">archive</span>
+</button>
+<button class="p-1.5 rounded-lg text-slate-400 hover:text-primary hover:bg-slate-100 dark:hover:bg-[#2a4a4a] transition-colors" title="Re-link">
+<span class="material-symbols-outlined text-[20px]">link</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg transition-colors border border-primary/20">
+                            Resolve
+                        </button>
+</div>
+</div>
+</div>
+<!-- Pagination -->
+<div class="flex items-center justify-between border-t border-slate-200 dark:border-[#2a4a4a] px-6 py-4 bg-slate-50 dark:bg-[#1a3030]">
+<p class="text-sm text-slate-500 dark:text-slate-400">
+                    Showing <span class="font-medium text-slate-900 dark:text-white">1</span> to <span class="font-medium text-slate-900 dark:text-white">5</span> of <span class="font-medium text-slate-900 dark:text-white">142</span> results
+                </p>
+<div class="flex gap-2">
+<button class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#1e3636] disabled:opacity-50 text-sm font-medium transition-colors" disabled="">Previous</button>
+<button class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-white dark:hover:bg-[#1e3636] text-sm font-medium transition-colors">Next</button>
+</div>
+</div>
+</div>
+<!-- Bulk Action Floating Bar (Contextual) -->
+<div class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-2xl border border-slate-700 dark:border-slate-200 flex items-center gap-6 z-40 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+<div class="flex items-center gap-3">
+<span class="bg-primary text-[#102323] text-xs font-bold px-2 py-0.5 rounded">2 Selected</span>
+<span class="h-4 w-px bg-slate-600 dark:bg-slate-300"></span>
+<p class="text-sm font-medium">Bulk Actions:</p>
+</div>
+<div class="flex items-center gap-2">
+<button class="flex items-center gap-1.5 px-3 py-1.5 hover:bg-slate-800 dark:hover:bg-slate-100 rounded-lg transition-colors text-sm">
+<span class="material-symbols-outlined text-[18px]">archive</span>
+                    Archive
+                </button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 hover:bg-slate-800 dark:hover:bg-slate-100 rounded-lg transition-colors text-sm">
+<span class="material-symbols-outlined text-[18px]">notifications_active</span>
+                    Nudge Owners
+                </button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 bg-red-500/20 text-red-400 dark:text-red-600 hover:bg-red-500/30 rounded-lg transition-colors text-sm font-medium ml-2">
+                    Delete
+                </button>
+</div>
+<button class="ml-2 text-slate-400 dark:text-slate-500 hover:text-white dark:hover:text-black">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+</main>
+</body></html>

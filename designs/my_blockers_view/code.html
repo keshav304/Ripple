@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ripple - My Blockers</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0df2f2",
+                        "background-light": "#f5f8f8",
+                        "background-dark": "#0f172a", // Deep navy base
+                        "surface-dark": "#1e293b", // Slightly lighter navy for cards
+                        "surface-active": "#334155", // Hover state
+                        "accent-red": "#ef4444", // Signal red for blocked
+                        "accent-warning": "#f59e0b",
+                        "accent-success": "#10b981",
+                        "text-primary": "#f8fafc",
+                        "text-secondary": "#94a3b8",
+                        "border-color": "#334155"
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-text-primary overflow-hidden h-screen flex">
+<!-- Sidebar -->
+<aside class="w-64 bg-background-dark border-r border-border-color flex flex-col justify-between shrink-0 h-full">
+<div class="flex flex-col gap-6 p-4">
+<!-- Brand -->
+<div class="flex items-center gap-3 px-2">
+<div class="bg-primary/20 p-2 rounded-lg">
+<span class="material-symbols-outlined text-primary">hub</span>
+</div>
+<div class="flex flex-col">
+<h1 class="text-white text-lg font-bold leading-none">Ripple</h1>
+<p class="text-text-secondary text-xs font-medium">Enterprise Intelligence</p>
+</div>
+</div>
+<!-- Navigation -->
+<nav class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2.5 text-text-secondary hover:text-white hover:bg-surface-active rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 text-white bg-surface-active rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined text-[20px] text-accent-red fill-1">gpp_maybe</span>
+<span class="text-sm font-medium">My Blockers</span>
+<span class="ml-auto bg-accent-red/20 text-accent-red text-xs font-bold px-2 py-0.5 rounded-full">12</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 text-text-secondary hover:text-white hover:bg-surface-active rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">groups</span>
+<span class="text-sm font-medium">Team Work</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 text-text-secondary hover:text-white hover:bg-surface-active rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">account_tree</span>
+<span class="text-sm font-medium">Dependencies</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2.5 text-text-secondary hover:text-white hover:bg-surface-active rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">bar_chart</span>
+<span class="text-sm font-medium">Reports</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Actions -->
+<div class="p-4 border-t border-border-color">
+<a class="flex items-center gap-3 px-3 py-2.5 text-text-secondary hover:text-white hover:bg-surface-active rounded-lg transition-colors group mb-2" href="#">
+<span class="material-symbols-outlined text-[20px] group-hover:text-primary transition-colors">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+<div class="flex items-center gap-3 px-3 py-2">
+<div class="h-8 w-8 rounded-full bg-surface-active bg-cover bg-center border border-border-color" data-alt="User profile picture of a man" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAs5D1qwURELdUEqnggqZfSydyVpl3f_DObkzcHOzTVruUfeJgvP4mIjkvUnX8NX25AZKdoJcloDxZ1zgi4YWxNCXtBt63fQ2ulUwqRLb7uQ2FHHklHPWw7yITHiKdr57uChmERMz8a3rA2mfjMKcvFSjgpZHVp1vxtcgMPJ2MEVh7bHrhbDrA0ppnQJ3XpckGdseW3XJTJpYsKZi9rS4_pUMgZF071sxsSW2gXkavqlcjAz-WfU8zXvca6xRZR1ZmV2zkQQB82LA')"></div>
+<div class="flex flex-col">
+<p class="text-white text-sm font-medium">Alex Morgan</p>
+<p class="text-text-secondary text-xs">Product Lead</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col overflow-hidden relative">
+<!-- Top Header Area -->
+<header class="h-16 border-b border-border-color bg-background-dark/50 backdrop-blur-sm flex items-center justify-between px-6 shrink-0 z-10">
+<h2 class="text-xl font-bold text-white tracking-tight">My Blockers</h2>
+<div class="flex items-center gap-4">
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary text-[20px]">search</span>
+<input class="bg-surface-dark border border-border-color rounded-lg pl-10 pr-4 py-1.5 text-sm text-white placeholder-text-secondary focus:outline-none focus:border-primary w-64 transition-colors" placeholder="Search blockers..." type="text"/>
+</div>
+<button class="bg-surface-dark hover:bg-surface-active text-text-secondary hover:text-white p-2 rounded-lg border border-border-color transition-colors relative">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-accent-red rounded-full"></span>
+</button>
+<button class="bg-primary hover:bg-primary/90 text-background-dark font-bold text-sm px-4 py-2 rounded-lg flex items-center gap-2 transition-colors">
+<span class="material-symbols-outlined text-[20px]">add</span>
+                    Create Report
+                </button>
+</div>
+</header>
+<!-- Stats Overview -->
+<div class="px-6 py-6 grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0">
+<div class="bg-surface-dark rounded-xl p-5 border border-border-color relative overflow-hidden group">
+<div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-accent-red">block</span>
+</div>
+<p class="text-text-secondary text-sm font-medium mb-1">Total Active Blockers</p>
+<div class="flex items-baseline gap-2">
+<h3 class="text-3xl font-bold text-white">12</h3>
+<span class="text-accent-red text-xs font-bold bg-accent-red/10 px-2 py-0.5 rounded">+3 this week</span>
+</div>
+<div class="w-full bg-surface-active h-1 mt-4 rounded-full overflow-hidden">
+<div class="bg-accent-red h-full w-3/4 rounded-full"></div>
+</div>
+</div>
+<div class="bg-surface-dark rounded-xl p-5 border border-border-color relative overflow-hidden group">
+<div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-accent-warning">hourglass_empty</span>
+</div>
+<p class="text-text-secondary text-sm font-medium mb-1">Critical Path Impact</p>
+<div class="flex items-baseline gap-2">
+<h3 class="text-3xl font-bold text-white">4</h3>
+<span class="text-text-secondary text-xs">High Severity Items</span>
+</div>
+<div class="w-full bg-surface-active h-1 mt-4 rounded-full overflow-hidden">
+<div class="bg-accent-warning h-full w-1/2 rounded-full"></div>
+</div>
+</div>
+<div class="bg-surface-dark rounded-xl p-5 border border-border-color relative overflow-hidden group">
+<div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-primary">timer</span>
+</div>
+<p class="text-text-secondary text-sm font-medium mb-1">Avg Resolution Time</p>
+<div class="flex items-baseline gap-2">
+<h3 class="text-3xl font-bold text-white">2.5d</h3>
+<span class="text-accent-success text-xs font-bold bg-accent-success/10 px-2 py-0.5 rounded">-10% vs last week</span>
+</div>
+<div class="w-full bg-surface-active h-1 mt-4 rounded-full overflow-hidden">
+<div class="bg-primary h-full w-2/3 rounded-full"></div>
+</div>
+</div>
+</div>
+<!-- Filter Bar -->
+<div class="px-6 pb-4 flex items-center justify-between shrink-0">
+<div class="flex gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-active text-white text-sm font-medium border border-border-color">All Blockers</button>
+<button class="px-3 py-1.5 rounded-lg bg-transparent hover:bg-surface-active text-text-secondary hover:text-white text-sm font-medium border border-transparent transition-colors">Critical Only</button>
+<button class="px-3 py-1.5 rounded-lg bg-transparent hover:bg-surface-active text-text-secondary hover:text-white text-sm font-medium border border-transparent transition-colors">Assigned to Me</button>
+</div>
+<div class="flex gap-2">
+<button class="p-1.5 text-text-secondary hover:text-white hover:bg-surface-active rounded transition-colors" title="Filter">
+<span class="material-symbols-outlined text-[20px]">filter_list</span>
+</button>
+<button class="p-1.5 text-text-secondary hover:text-white hover:bg-surface-active rounded transition-colors" title="Sort">
+<span class="material-symbols-outlined text-[20px]">sort</span>
+</button>
+</div>
+</div>
+<!-- Scrollable List Area -->
+<div class="flex-1 overflow-y-auto px-6 pb-6 space-y-3 custom-scrollbar">
+<!-- Card 1: Critical -->
+<div class="bg-surface-dark border-l-4 border-l-accent-red border-y border-r border-border-color rounded-r-lg p-5 hover:border-primary/50 transition-colors group shadow-sm">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<span class="bg-accent-red/10 text-accent-red text-xs font-bold px-2 py-1 rounded uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">block</span> Blocked
+                        </span>
+<span class="text-text-secondary text-xs font-mono">TSK-4029</span>
+<span class="bg-surface-active text-text-secondary text-xs px-2 py-1 rounded">Backend Infra</span>
+</div>
+<div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="text-xs bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1.5 rounded font-medium flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">notifications_active</span> Ping Owner
+                        </button>
+<button class="text-xs bg-surface-active text-white hover:bg-surface-active/80 px-3 py-1.5 rounded font-medium transition-colors">
+                            View Details
+                        </button>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div class="flex-1">
+<h3 class="text-lg font-bold text-white mb-2 group-hover:text-primary transition-colors cursor-pointer">API Gateway Integration Timeout</h3>
+<!-- Dependency Chain Visual -->
+<div class="flex items-center gap-2 mt-4 text-sm">
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[18px]">person</span>
+<span>Me</span>
+</div>
+<div class="h-[1px] w-8 bg-border-color"></div>
+<div class="flex items-center gap-2 bg-surface-active/50 px-2 py-1 rounded border border-accent-red/30">
+<span class="material-symbols-outlined text-[18px] text-accent-red">link_off</span>
+<span class="text-white">Blocked by: <span class="font-bold text-accent-red">Auth Service Down (INC-992)</span></span>
+</div>
+<div class="h-[1px] w-8 bg-border-color"></div>
+<div class="flex items-center gap-2 text-text-secondary" title="Root Cause Owner">
+<div class="w-5 h-5 rounded-full bg-cover bg-center" data-alt="Portrait of Sarah Jenkins" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCuKmGajok1bhB_p3UFBh73LBoscaY_gS_NHQ7oQywB7d7a0iKaWQPK2HL9KtzZBjFEr-UAf8MYWKuxgy8NJDs-KmoSbip_RVTbyIyLrRuWJN2H8kJrXy-NTy2GpsHn3FDoeVFxHHDFIXXvQx1araza0dQZLFfk8EIDGx1xm8WhJOK2167AGuci-tKjQloOsHfkp121hN6mXQP0lezfMjRArPxoZ8TPlJRJLTtMMXZ9cg3xOODp0NkV6siFc7nH3aqBGp121Tk63Q')"></div>
+<span class="text-xs">Sarah J.</span>
+</div>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-text-secondary mb-1">Blocked for</p>
+<p class="text-white font-bold text-lg">2d 4h</p>
+</div>
+</div>
+</div>
+<!-- Card 2: High Priority -->
+<div class="bg-surface-dark border-l-4 border-l-accent-warning border-y border-r border-border-color rounded-r-lg p-5 hover:border-primary/50 transition-colors group shadow-sm">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<span class="bg-accent-warning/10 text-accent-warning text-xs font-bold px-2 py-1 rounded uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">warning</span> At Risk
+                        </span>
+<span class="text-text-secondary text-xs font-mono">FE-201</span>
+<span class="bg-surface-active text-text-secondary text-xs px-2 py-1 rounded">Frontend Core</span>
+</div>
+<div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="text-xs bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1.5 rounded font-medium flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">notifications_active</span> Ping Owner
+                        </button>
+<button class="text-xs bg-surface-active text-white hover:bg-surface-active/80 px-3 py-1.5 rounded font-medium transition-colors">
+                            View Details
+                        </button>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div class="flex-1">
+<h3 class="text-lg font-bold text-white mb-2 group-hover:text-primary transition-colors cursor-pointer">Dashboard Render Performance</h3>
+<div class="flex items-center gap-2 mt-4 text-sm">
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[18px]">person</span>
+<span>Me</span>
+</div>
+<div class="h-[1px] w-8 bg-border-color"></div>
+<div class="flex items-center gap-2 bg-surface-active/50 px-2 py-1 rounded border border-border-color">
+<span class="material-symbols-outlined text-[18px] text-accent-warning">schedule</span>
+<span class="text-white">Waiting on: <span class="font-medium text-text-primary">New Design Specs</span></span>
+</div>
+<div class="h-[1px] w-8 bg-border-color"></div>
+<div class="flex items-center gap-2 text-text-secondary">
+<div class="w-5 h-5 rounded-full bg-cover bg-center" data-alt="Portrait of Mike Ross" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCFk6ITi8X88oPQcM894nxaMyfIVQUICsIulIjk_V-0Pj8hE1bF5cfZRnFZ2tDZeTTHzQdCLIQOoGuLkYVCYxIdpoo7KvPAYXm0xuw220I2pMoKAcVnenrR2u8wMQ60H4QYV6jB3DespFa8D2F4tVpE1Kig4LJ6FP0UPy9vszKwjU6OuUbWGDcgbYUpgD8mn4sRuxvsWh-Xe35AP2bkU14MNSJEXP64Sbbs3mC0GhOBwstMF8lF6HiiNJVrcbMDF4xWNRc47Z73Bw')"></div>
+<span class="text-xs">Design Team</span>
+</div>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-text-secondary mb-1">Waiting for</p>
+<p class="text-white font-bold text-lg">4h</p>
+</div>
+</div>
+</div>
+<!-- Card 3: Normal -->
+<div class="bg-surface-dark border-l-4 border-l-accent-red border-y border-r border-border-color rounded-r-lg p-5 hover:border-primary/50 transition-colors group shadow-sm">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<span class="bg-accent-red/10 text-accent-red text-xs font-bold px-2 py-1 rounded uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">block</span> Blocked
+                        </span>
+<span class="text-text-secondary text-xs font-mono">DB-882</span>
+<span class="bg-surface-active text-text-secondary text-xs px-2 py-1 rounded">Data Pipeline</span>
+</div>
+<div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="text-xs bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1.5 rounded font-medium flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">notifications_active</span> Ping Owner
+                        </button>
+<button class="text-xs bg-surface-active text-white hover:bg-surface-active/80 px-3 py-1.5 rounded font-medium transition-colors">
+                            View Details
+                        </button>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div class="flex-1">
+<h3 class="text-lg font-bold text-white mb-2 group-hover:text-primary transition-colors cursor-pointer">Missing Migration Scripts for Q3</h3>
+<div class="flex items-center gap-2 mt-4 text-sm">
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[18px]">person</span>
+<span>Me</span>
+</div>
+<div class="h-[1px] w-8 bg-border-color"></div>
+<div class="flex items-center gap-2 bg-surface-active/50 px-2 py-1 rounded border border-accent-red/30">
+<span class="material-symbols-outlined text-[18px] text-accent-red">lock</span>
+<span class="text-white">Blocked by: <span class="font-bold text-accent-red">Access Approval Pending</span></span>
+</div>
+<div class="h-[1px] w-8 bg-border-color"></div>
+<div class="flex items-center gap-2 text-text-secondary">
+<div class="w-5 h-5 rounded-full bg-slate-600 flex items-center justify-center text-[10px] text-white font-bold">IT</div>
+<span class="text-xs">IT Security</span>
+</div>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-text-secondary mb-1">Blocked for</p>
+<p class="text-white font-bold text-lg">5d 1h</p>
+</div>
+</div>
+</div>
+<!-- Card 4: Normal -->
+<div class="bg-surface-dark border-l-4 border-l-accent-red border-y border-r border-border-color rounded-r-lg p-5 hover:border-primary/50 transition-colors group shadow-sm">
+<div class="flex justify-between items-start mb-3">
+<div class="flex items-center gap-3">
+<span class="bg-accent-red/10 text-accent-red text-xs font-bold px-2 py-1 rounded uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">block</span> Blocked
+                        </span>
+<span class="text-text-secondary text-xs font-mono">QA-119</span>
+<span class="bg-surface-active text-text-secondary text-xs px-2 py-1 rounded">Quality Assurance</span>
+</div>
+<div class="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+<button class="text-xs bg-primary/10 text-primary hover:bg-primary/20 px-3 py-1.5 rounded font-medium flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">notifications_active</span> Ping Owner
+                        </button>
+<button class="text-xs bg-surface-active text-white hover:bg-surface-active/80 px-3 py-1.5 rounded font-medium transition-colors">
+                            View Details
+                        </button>
+</div>
+</div>
+<div class="flex justify-between items-end">
+<div class="flex-1">
+<h3 class="text-lg font-bold text-white mb-2 group-hover:text-primary transition-colors cursor-pointer">Staging Environment 503 Errors</h3>
+<div class="flex items-center gap-2 mt-4 text-sm">
+<div class="flex items-center gap-2 text-text-secondary">
+<span class="material-symbols-outlined text-[18px]">person</span>
+<span>Me</span>
+</div>
+<div class="h-[1px] w-8 bg-border-color"></div>
+<div class="flex items-center gap-2 bg-surface-active/50 px-2 py-1 rounded border border-accent-red/30">
+<span class="material-symbols-outlined text-[18px] text-accent-red">dns</span>
+<span class="text-white">Blocked by: <span class="font-bold text-accent-red">Cluster Restart Required</span></span>
+</div>
+<div class="h-[1px] w-8 bg-border-color"></div>
+<div class="flex items-center gap-2 text-text-secondary">
+<div class="w-5 h-5 rounded-full bg-cover bg-center" data-alt="Portrait of John Doe" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBiHgYuZd1cPgsIe79MZi1d9IGAdJ23p7VCCgTHrb0Sop0bH7ZrvCKkU-DrWlrhN_eH4PQbmrZPF0HcaVxTYrUVbwyi08KfGPgBYnoZ8QFWW88WCaTlNxfsxHpoH5y99NROJkXH7bydwzmrT-hNvg-suC9GHo9FGHRBnUEA4hSFVLP-22b-ixbQzcxefKfveJZlrk4dTSLAkvPMJAQJlT-hhsWZ7rZWkieISysRm8XioxTZByhF1QOxrjcG6QlZqJWeRMpMw068TQ')"></div>
+<span class="text-xs">DevOps</span>
+</div>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-text-secondary mb-1">Blocked for</p>
+<p class="text-white font-bold text-lg">1h 30m</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Right Summary Panel (Optional but adds to Enterprise feel) -->
+<aside class="w-80 bg-surface-dark border-l border-border-color hidden xl:flex flex-col shrink-0">
+<div class="p-6 border-b border-border-color">
+<h3 class="text-white font-bold mb-1">Impact Analysis</h3>
+<p class="text-text-secondary text-xs">How blockers affect your sprint goals.</p>
+</div>
+<div class="p-6 flex-1 overflow-y-auto">
+<div class="mb-8">
+<h4 class="text-sm font-semibold text-text-secondary uppercase tracking-wider mb-4">Sprint Health</h4>
+<div class="flex items-center justify-between mb-2">
+<span class="text-sm text-white">Completion Risk</span>
+<span class="text-accent-red font-bold text-sm">High</span>
+</div>
+<div class="w-full bg-surface-active h-2 rounded-full overflow-hidden mb-6">
+<div class="bg-accent-red h-full w-[75%] rounded-full"></div>
+</div>
+<div class="space-y-4">
+<div class="flex gap-3">
+<div class="mt-1">
+<span class="material-symbols-outlined text-accent-warning text-[20px]">warning</span>
+</div>
+<div>
+<p class="text-white text-sm font-medium">Sprint Goal At Risk</p>
+<p class="text-text-secondary text-xs mt-1">API Integration blocker (TSK-4029) is on the critical path.</p>
+</div>
+</div>
+<div class="flex gap-3">
+<div class="mt-1">
+<span class="material-symbols-outlined text-text-secondary text-[20px]">trending_up</span>
+</div>
+<div>
+<p class="text-white text-sm font-medium">Blocking Chain Reaction</p>
+<p class="text-text-secondary text-xs mt-1">2 other team members are waiting on your resolution of FE-201.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-active/30 rounded-lg p-4 border border-border-color">
+<h4 class="text-sm font-semibold text-white mb-3">Quick Actions</h4>
+<button class="w-full bg-surface-active hover:bg-surface-active/80 text-white text-sm py-2 rounded mb-2 border border-border-color transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[16px]">mail</span> Email All Blockers
+                </button>
+<button class="w-full bg-surface-active hover:bg-surface-active/80 text-white text-sm py-2 rounded border border-border-color transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[16px]">schedule</span> Reschedule Sprint
+                </button>
+</div>
+</div>
+</aside>
+</body></html>

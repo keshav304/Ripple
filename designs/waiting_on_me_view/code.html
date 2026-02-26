@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ripple - Waiting on Me</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0df2f2",
+                        "background-light": "#f5f8f8",
+                        "background-dark": "#102222",
+                        "card-dark": "#162a2a",
+                        "card-border": "#234141",
+                        "text-secondary": "#90cbcb",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+<div class="relative flex flex-col w-full grow overflow-x-hidden">
+<!-- Header -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-card-border px-10 py-3 bg-white dark:bg-[#132727]">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-4 text-slate-900 dark:text-white">
+<div class="size-8 text-primary">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C25.7818 14.2173 33.7827 22.2182 44 24C33.7827 25.7818 25.7818 33.7827 24 44C22.2182 33.7827 14.2173 25.7818 4 24C14.2173 22.2182 22.2182 14.2173 24 4Z" fill="currentColor"></path>
+</svg>
+</div>
+<h2 class="text-xl font-bold leading-tight tracking-tight">Ripple</h2>
+</div>
+<label class="flex flex-col min-w-40 !h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full bg-slate-100 dark:bg-card-dark border border-slate-200 dark:border-card-border">
+<div class="text-slate-500 dark:text-text-secondary flex items-center justify-center pl-4 pr-2">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="w-full bg-transparent border-none text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-text-secondary focus:ring-0 p-0 h-full" placeholder="Search dependencies..."/>
+</div>
+</label>
+</div>
+<div class="flex flex-1 justify-end gap-8 items-center">
+<nav class="flex items-center gap-6 hidden lg:flex">
+<a class="text-slate-600 dark:text-text-secondary hover:text-primary text-sm font-medium transition-colors" href="#">Dashboard</a>
+<a class="text-slate-600 dark:text-text-secondary hover:text-primary text-sm font-medium transition-colors" href="#">Dependency Map</a>
+<a class="text-slate-600 dark:text-text-secondary hover:text-primary text-sm font-medium transition-colors" href="#">Tasks</a>
+<a class="text-primary text-sm font-medium border-b-2 border-primary pb-0.5" href="#">Waiting on Me</a>
+<a class="text-slate-600 dark:text-text-secondary hover:text-primary text-sm font-medium transition-colors" href="#">Teams</a>
+</nav>
+<div class="flex items-center gap-4">
+<button class="relative text-slate-500 dark:text-text-secondary hover:text-primary">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-0 right-0 size-2 bg-primary rounded-full"></span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border-2 border-slate-200 dark:border-card-border" data-alt="User profile picture of a man in a suit" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuBfV3AW7x_1kpA6Fdbsr2GXqEY_vPQCsW30tL7bMyocmTwZR3_XV8OqdmmTt8aT52P39jCaB7IGSXDINLFKAPQq8x5Mfh0eKG8zi3l06KndTyHHB_G4OLou2G3wJl1-Jw4VSi_qvedkbLEBwEwgf8EsH_2JC4zyxukLvNJfoMWGQsoKgutyiNb9TXSvTjq-6gj4MlgJXjUvOE_IC0PmjJhDNeBszkJ-KFxHwklJKvu98qxJCbnPsCRwBlnJ9JuV47vwY-AIyhkW7Q");'></div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex justify-center py-8 px-4 sm:px-8">
+<div class="w-full max-w-[1200px] flex flex-col gap-8">
+<!-- Page Header -->
+<div class="flex flex-wrap justify-between items-end gap-6">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-3">
+<span class="flex items-center justify-center size-8 rounded bg-primary/20 text-primary">
+<span class="material-symbols-outlined text-[20px]">hourglass_top</span>
+</span>
+<h1 class="text-3xl md:text-4xl font-black tracking-tight text-slate-900 dark:text-white">Waiting on Me</h1>
+</div>
+<p class="text-slate-500 dark:text-text-secondary text-base max-w-2xl">
+                            Tasks you own that are currently blocking downstream teams. High urgency items require immediate attention to prevent cascading delays.
+                        </p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-200 dark:border-card-border bg-white dark:bg-card-dark text-slate-700 dark:text-white hover:bg-slate-50 dark:hover:bg-card-border transition-colors text-sm font-medium">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                            Export Report
+                        </button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-slate-900 hover:bg-primary/90 transition-colors text-sm font-bold shadow-[0_0_15px_rgba(13,242,242,0.3)]">
+<span class="material-symbols-outlined text-[18px]">bolt</span>
+                            Quick Resolve
+                        </button>
+</div>
+</div>
+<!-- Metrics Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+<!-- Card 1 -->
+<div class="relative overflow-hidden rounded-xl border border-slate-200 dark:border-card-border bg-white dark:bg-card-dark p-6 group hover:border-primary/50 transition-colors">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-primary">block</span>
+</div>
+<div class="flex flex-col gap-1">
+<p class="text-slate-500 dark:text-text-secondary text-sm font-medium uppercase tracking-wider">Total Blocking</p>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-bold text-slate-900 dark:text-white">12</span>
+<span class="text-sm font-medium text-red-400 flex items-center">
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+                                    2
+                                </span>
+</div>
+<div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+<div class="bg-red-500 h-full rounded-full w-3/4"></div>
+</div>
+<p class="text-xs text-slate-400 mt-2">Critical threshold exceeded</p>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="relative overflow-hidden rounded-xl border border-slate-200 dark:border-card-border bg-white dark:bg-card-dark p-6 group hover:border-amber-500/50 transition-colors">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-amber-500">warning</span>
+</div>
+<div class="flex flex-col gap-1">
+<p class="text-slate-500 dark:text-text-secondary text-sm font-medium uppercase tracking-wider">High Urgency</p>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-bold text-amber-500">4</span>
+<span class="text-sm font-medium text-slate-400">tasks</span>
+</div>
+<div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-4 overflow-hidden">
+<div class="bg-amber-500 h-full rounded-full w-1/3"></div>
+</div>
+<p class="text-xs text-slate-400 mt-2">Approaching SLA breach</p>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="relative overflow-hidden rounded-xl border border-slate-200 dark:border-card-border bg-white dark:bg-card-dark p-6 group hover:border-primary/50 transition-colors">
+<div class="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-primary">hub</span>
+</div>
+<div class="flex flex-col gap-1">
+<p class="text-slate-500 dark:text-text-secondary text-sm font-medium uppercase tracking-wider">Total Blast Radius</p>
+<div class="flex items-baseline gap-2">
+<span class="text-4xl font-bold text-slate-900 dark:text-white">48</span>
+<span class="text-sm font-medium text-slate-400">Teams Impacted</span>
+</div>
+<div class="flex -space-x-2 mt-4">
+<div class="size-8 rounded-full border-2 border-white dark:border-card-dark bg-slate-200 bg-cover" data-alt="Team member 1" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAAaayzu92boch8-XtlxntmYKecC9yZkCRQPDMS4tPWPqJV_G3yye4Rv_qvSc6vMkdvWwZct2HrnP13YApchbVlxyzj3W7jBE9fZzUsZEUeP8QtuUNEuFEYvU2VwyXgTgnRTHgE4M0_rYx9Ph5VO0suMucjXhlNfZ6e1E6O-W41r826CFarNFxOed3Ij5tk9jJZbbujo2_t-nVmwBpSFuy3kQh1YwT4A92iDPWaGQfWhIKiisv5umC-Ranq4Caf0o_gZIYjttKjKg")'></div>
+<div class="size-8 rounded-full border-2 border-white dark:border-card-dark bg-slate-200 bg-cover" data-alt="Team member 2" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCIlmYoCbraXu2sqWph5iwm_FD8TO_-k2zlfmoKk3je6agWHokFMutZXBZEFfBAeX8YPr2jqEYAWOa7w99GVmQ6iVABK6U7ich4onZlnrBwhNG4d763-DXAXcSAQIW2C4zkqR54UPVFE31NVpNRGx5ZlYBtueg39QjaujQUBCxi0sAYB_EuN36XkwM4pNtGKGUYuuNLm_gBkn_WHQXFe98G5B1pYnHCUXpwyABrcY4oKpnnr2bS0NR9ZiuDCXstDKlLlpehc0iI9w")'></div>
+<div class="size-8 rounded-full border-2 border-white dark:border-card-dark bg-slate-200 bg-cover" data-alt="Team member 3" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCtTGKb0JDMUPU1kHHM7pycmhOu2irI2lbq-IOq1S45_tu1G1WHvdNfzApk5xTf1BZRT5BuOyC9Le8cpdpTIExOSZZc-LdfGHneP5D9MuCWb1x_5bksck7deK-nHU3ThB2BnUBRarz6O8fGMq11dMCntu2giDl_G7HNWtsG96afuuV6qozC3V1YsXPpZOT2RJSLJY-_FB94OrUCkA2xcYaeZTLfNdPnQKLj9J1Yfcmj1rfe-HgXsaWuJrrO7-Lo768KUKypx1GWsA")'></div>
+<div class="size-8 rounded-full border-2 border-white dark:border-card-dark bg-slate-800 text-xs text-white flex items-center justify-center font-bold">+45</div>
+</div>
+<p class="text-xs text-slate-400 mt-2">Across 3 major product lines</p>
+</div>
+</div>
+</div>
+<!-- Filters -->
+<div class="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-hide">
+<button class="flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-slate-900 text-sm font-semibold whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px]">view_list</span>
+                        All Tasks
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 dark:border-card-border bg-white dark:bg-card-dark text-slate-600 dark:text-text-secondary hover:bg-slate-50 dark:hover:bg-card-border transition-colors text-sm font-medium whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px] text-amber-500">warning</span>
+                        High Impact
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 dark:border-card-border bg-white dark:bg-card-dark text-slate-600 dark:text-text-secondary hover:bg-slate-50 dark:hover:bg-card-border transition-colors text-sm font-medium whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px] text-blue-400">schedule</span>
+                        Awaiting Acknowledgment
+                    </button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-full border border-slate-200 dark:border-card-border bg-white dark:bg-card-dark text-slate-600 dark:text-text-secondary hover:bg-slate-50 dark:hover:bg-card-border transition-colors text-sm font-medium whitespace-nowrap">
+<span class="material-symbols-outlined text-[18px] text-red-400">traffic</span>
+                        Stalled
+                    </button>
+<div class="w-px h-6 bg-slate-200 dark:bg-card-border mx-2"></div>
+<button class="flex items-center gap-1 text-slate-500 hover:text-primary text-sm font-medium ml-auto">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+                        More Filters
+                    </button>
+</div>
+<!-- Table -->
+<div class="rounded-xl border border-slate-200 dark:border-card-border overflow-hidden bg-white dark:bg-card-dark shadow-sm">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-slate-50 dark:bg-[#112121] border-b border-slate-200 dark:border-card-border">
+<th class="p-4 text-xs font-semibold text-slate-500 dark:text-text-secondary uppercase tracking-wider w-[35%]">Task Details</th>
+<th class="p-4 text-xs font-semibold text-slate-500 dark:text-text-secondary uppercase tracking-wider w-[20%]">Blast Radius</th>
+<th class="p-4 text-xs font-semibold text-slate-500 dark:text-text-secondary uppercase tracking-wider w-[15%]">Urgency</th>
+<th class="p-4 text-xs font-semibold text-slate-500 dark:text-text-secondary uppercase tracking-wider w-[15%]">Due Date</th>
+<th class="p-4 text-xs font-semibold text-slate-500 dark:text-text-secondary uppercase tracking-wider w-[15%] text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200 dark:divide-card-border">
+<!-- Row 1: Critical -->
+<tr class="group hover:bg-slate-50 dark:hover:bg-[#1a2e2e] transition-colors">
+<td class="p-4 align-top">
+<div class="flex items-start gap-3">
+<div class="mt-1 size-2 rounded-full bg-red-500 shrink-0"></div>
+<div>
+<p class="text-sm font-semibold text-slate-900 dark:text-white">API Gateway Integration Failure</p>
+<p class="text-xs text-slate-500 dark:text-text-secondary mt-1">Blocking: Checkout Service v2.1</p>
+<div class="flex gap-2 mt-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#234141] text-slate-600 dark:text-text-secondary">Backend</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#234141] text-slate-600 dark:text-text-secondary">P0</span>
+</div>
+</div>
+</div>
+</td>
+<td class="p-4 align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-red-500">groups</span>
+<span class="text-sm font-medium text-slate-900 dark:text-white">12 Teams</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-text-secondary">45 downstream tasks blocked</p>
+<div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-1">
+<div class="bg-red-500 h-full rounded-full w-[90%]"></div>
+</div>
+</div>
+</td>
+<td class="p-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/10 text-red-500 border border-red-500/20">
+<span class="material-symbols-outlined text-[14px]">local_fire_department</span>
+                                            Critical
+                                        </span>
+</td>
+<td class="p-4 align-top">
+<p class="text-sm font-medium text-red-500">Overdue (2h)</p>
+<p class="text-xs text-slate-500 dark:text-text-secondary">Was due today at 9:00 AM</p>
+</td>
+<td class="p-4 align-top text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" title="View Details">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+<button class="px-4 py-2 rounded-lg bg-primary text-slate-900 text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95">
+                                                Resolve
+                                            </button>
+</div>
+</td>
+</tr>
+<!-- Row 2: High -->
+<tr class="group hover:bg-slate-50 dark:hover:bg-[#1a2e2e] transition-colors">
+<td class="p-4 align-top">
+<div class="flex items-start gap-3">
+<div class="mt-1 size-2 rounded-full bg-amber-500 shrink-0"></div>
+<div>
+<p class="text-sm font-semibold text-slate-900 dark:text-white">Database Schema Migration</p>
+<p class="text-xs text-slate-500 dark:text-text-secondary mt-1">Blocking: User Profile Service</p>
+<div class="flex gap-2 mt-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#234141] text-slate-600 dark:text-text-secondary">DBA</span>
+</div>
+</div>
+</div>
+</td>
+<td class="p-4 align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-amber-500">groups</span>
+<span class="text-sm font-medium text-slate-900 dark:text-white">5 Teams</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-text-secondary">18 downstream tasks blocked</p>
+<div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-1">
+<div class="bg-amber-500 h-full rounded-full w-[60%]"></div>
+</div>
+</div>
+</td>
+<td class="p-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                                            High
+                                        </span>
+</td>
+<td class="p-4 align-top">
+<p class="text-sm font-medium text-slate-900 dark:text-white">Tomorrow</p>
+<p class="text-xs text-slate-500 dark:text-text-secondary">5:00 PM EST</p>
+</td>
+<td class="p-4 align-top text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-4 py-2 rounded-lg border border-slate-200 dark:border-card-border text-slate-600 dark:text-text-secondary hover:text-white hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-[#234141] transition-all text-sm font-medium">
+                                                Acknowledge
+                                            </button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Medium -->
+<tr class="group hover:bg-slate-50 dark:hover:bg-[#1a2e2e] transition-colors">
+<td class="p-4 align-top">
+<div class="flex items-start gap-3">
+<div class="mt-1 size-2 rounded-full bg-blue-400 shrink-0"></div>
+<div>
+<p class="text-sm font-semibold text-slate-900 dark:text-white">User Auth Refactor</p>
+<p class="text-xs text-slate-500 dark:text-text-secondary mt-1">Blocking: Mobile App Login Flow</p>
+<div class="flex gap-2 mt-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#234141] text-slate-600 dark:text-text-secondary">Security</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 dark:bg-[#234141] text-slate-600 dark:text-text-secondary">Frontend</span>
+</div>
+</div>
+</div>
+</td>
+<td class="p-4 align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-blue-400">groups</span>
+<span class="text-sm font-medium text-slate-900 dark:text-white">3 Teams</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-text-secondary">8 downstream tasks blocked</p>
+<div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-1">
+<div class="bg-blue-400 h-full rounded-full w-[30%]"></div>
+</div>
+</div>
+</td>
+<td class="p-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-blue-400/10 text-blue-400 border border-blue-400/20">
+<span class="material-symbols-outlined text-[14px]">info</span>
+                                            Medium
+                                        </span>
+</td>
+<td class="p-4 align-top">
+<p class="text-sm font-medium text-slate-900 dark:text-white">In 2 days</p>
+<p class="text-xs text-slate-500 dark:text-text-secondary">Fri, Oct 24</p>
+</td>
+<td class="p-4 align-top text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-4 py-2 rounded-lg bg-primary text-slate-900 text-sm font-bold shadow-lg shadow-primary/20 hover:bg-primary/90 transition-all active:scale-95">
+                                                Update Status
+                                            </button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Low -->
+<tr class="group hover:bg-slate-50 dark:hover:bg-[#1a2e2e] transition-colors">
+<td class="p-4 align-top">
+<div class="flex items-start gap-3">
+<div class="mt-1 size-2 rounded-full bg-slate-500 shrink-0"></div>
+<div>
+<p class="text-sm font-semibold text-slate-900 dark:text-white">Update Documentation</p>
+<p class="text-xs text-slate-500 dark:text-text-secondary mt-1">Blocking: Developer Onboarding</p>
+</div>
+</div>
+</td>
+<td class="p-4 align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-slate-500">person</span>
+<span class="text-sm font-medium text-slate-900 dark:text-white">1 Team</span>
+</div>
+<p class="text-xs text-slate-500 dark:text-text-secondary">2 downstream tasks blocked</p>
+<div class="w-full bg-slate-100 dark:bg-slate-800 h-1 rounded-full mt-1">
+<div class="bg-slate-500 h-full rounded-full w-[10%]"></div>
+</div>
+</div>
+</td>
+<td class="p-4 align-top">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500/10 text-slate-500 border border-slate-500/20">
+<span class="material-symbols-outlined text-[14px]">low_priority</span>
+                                            Low
+                                        </span>
+</td>
+<td class="p-4 align-top">
+<p class="text-sm font-medium text-slate-900 dark:text-white">Next Week</p>
+<p class="text-xs text-slate-500 dark:text-text-secondary">Mon, Oct 27</p>
+</td>
+<td class="p-4 align-top text-right">
+<div class="flex items-center justify-end gap-2">
+<button class="px-4 py-2 rounded-lg border border-slate-200 dark:border-card-border text-slate-600 dark:text-text-secondary hover:text-white hover:border-slate-400 dark:hover:border-slate-500 hover:bg-slate-50 dark:hover:bg-[#234141] transition-all text-sm font-medium">
+                                                Acknowledge
+                                            </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="flex items-center justify-between p-4 border-t border-slate-200 dark:border-card-border bg-slate-50/50 dark:bg-[#132727]">
+<p class="text-sm text-slate-500 dark:text-text-secondary">Showing <span class="font-semibold text-slate-900 dark:text-white">1-4</span> of <span class="font-semibold text-slate-900 dark:text-white">12</span> blocking tasks</p>
+<div class="flex gap-2">
+<button class="p-2 rounded-lg border border-slate-200 dark:border-card-border text-slate-500 disabled:opacity-50 hover:bg-white dark:hover:bg-card-dark transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="p-2 rounded-lg border border-slate-200 dark:border-card-border text-slate-500 hover:bg-white dark:hover:bg-card-dark transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

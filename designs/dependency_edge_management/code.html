@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ripple - Dependency Edge Management</title>
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Tailwind -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0df2f2",
+                        "primary-hover": "#0bc7c7",
+                        "background-light": "#f5f8f8",
+                        "background-dark": "#102222",
+                        "card-dark": "#162a2a",
+                        "border-dark": "#234040",
+                        "text-secondary": "#90cbcb"
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #102222; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #234040; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2d5050; 
+        }
+        
+        /* Dashed line animation for connection */
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -20;
+            }
+        }
+        .animate-dash {
+            animation: dash 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<!-- Top Navigation -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-border-dark px-10 py-3 bg-white dark:bg-background-dark sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-4 text-slate-900 dark:text-white">
+<div class="size-8 text-primary">
+<span class="material-symbols-outlined !text-[32px]">hub</span>
+</div>
+<h2 class="text-slate-900 dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">Ripple</h2>
+</div>
+<div class="hidden md:flex items-center gap-9">
+<a class="text-slate-600 dark:text-text-secondary hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Dashboard</a>
+<a class="text-slate-600 dark:text-text-secondary hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Projects</a>
+<a class="text-slate-900 dark:text-white text-sm font-medium leading-normal" href="#">Dependencies</a>
+<a class="text-slate-600 dark:text-text-secondary hover:text-primary dark:hover:text-primary transition-colors text-sm font-medium leading-normal" href="#">Reports</a>
+</div>
+</div>
+<div class="flex flex-1 justify-end gap-6 items-center">
+<label class="hidden md:flex flex-col min-w-40 !h-10 max-w-64">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full border border-slate-200 dark:border-border-dark bg-slate-50 dark:bg-card-dark transition-colors focus-within:border-primary dark:focus-within:border-primary">
+<div class="text-slate-400 dark:text-text-secondary flex items-center justify-center pl-4 rounded-l-lg border-r-0">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="form-input flex w-full min-w-0 flex-1 resize-none overflow-hidden rounded-lg bg-transparent text-slate-900 dark:text-white focus:outline-0 focus:ring-0 border-none h-full placeholder:text-slate-400 dark:placeholder:text-text-secondary px-4 pl-2 text-sm font-normal leading-normal" placeholder="Search tasks..." value=""/>
+</div>
+</label>
+<div class="flex items-center gap-4">
+<button class="text-slate-400 dark:text-text-secondary hover:text-primary">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="bg-center bg-no-repeat aspect-square bg-cover rounded-full size-10 border-2 border-slate-200 dark:border-border-dark" data-alt="User avatar profile picture" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuAB295aHLdjIAkZdv3TfRq3X_T3CWEd35fWAibZOCUYmxQSMWxvEnTdzO3PL-ZSI_LDpulBwbxUOSsAdEamGtqx0KeeJEONhbiCJfMGrWes6CzxF2el2e_fKwmwgw2lRoSs5IsaIpQVb5BDG5Wrd3eyDjkuukc0oNTkHsCOBcEhCqAMICtx4o44aiTio8UafDsw2MPWGgonHzOf9Y2fx49lxhtRMujl0b4bmJAYsNZm0re1EASu4WxkebKNoHB5rQiAvlhr212CRQ");'></div>
+</div>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col items-center py-8 px-6 md:px-12 w-full max-w-7xl mx-auto">
+<!-- Header Section -->
+<div class="w-full flex flex-wrap justify-between items-end gap-6 mb-10 border-b border-slate-200 dark:border-border-dark pb-6">
+<div class="flex flex-col gap-2">
+<div class="flex items-center gap-2 text-primary text-sm font-medium mb-1">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+<a class="hover:underline" href="#">Back to Dependency Map</a>
+</div>
+<h1 class="text-slate-900 dark:text-white text-3xl md:text-4xl font-black leading-tight tracking-[-0.033em]">Manage Dependency Edge</h1>
+<p class="text-slate-500 dark:text-text-secondary text-base font-normal max-w-2xl">
+                    Configure the relationship dynamics between <span class="text-slate-900 dark:text-white font-mono bg-slate-200 dark:bg-card-dark px-1 rounded">TASK-402</span> and <span class="text-slate-900 dark:text-white font-mono bg-slate-200 dark:bg-card-dark px-1 rounded">TASK-489</span>.
+                </p>
+</div>
+<div class="flex items-center gap-3">
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 transition-all font-medium text-sm">
+<span class="material-symbols-outlined text-[18px]">link_off</span>
+                    Reject Link
+                </button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-background-dark font-bold transition-all text-sm shadow-[0_0_15px_rgba(13,242,242,0.3)]">
+<span class="material-symbols-outlined text-[18px]">save</span>
+                    Save Changes
+                </button>
+</div>
+</div>
+<!-- Dependency Visualization & Controls -->
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8">
+<!-- Left Node: Blocker -->
+<div class="lg:col-span-4 flex flex-col gap-4">
+<div class="flex items-center justify-between text-slate-400 dark:text-text-secondary uppercase text-xs font-bold tracking-wider mb-2">
+<span>Blocker Node (Source)</span>
+<span class="bg-red-500/20 text-red-400 px-2 py-0.5 rounded text-[10px]">CRITICAL PATH</span>
+</div>
+<div class="relative group p-6 rounded-xl border border-slate-200 dark:border-border-dark bg-white dark:bg-card-dark shadow-sm hover:border-primary/50 transition-all">
+<div class="absolute -right-3 top-1/2 -translate-y-1/2 z-10 bg-background-dark border border-border-dark rounded-full p-1 lg:hidden">
+<span class="material-symbols-outlined text-text-secondary">arrow_downward</span>
+</div>
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-3">
+<div class="bg-amber-500/20 p-2 rounded-lg text-amber-500">
+<span class="material-symbols-outlined">database</span>
+</div>
+<div>
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Database Migration</h3>
+<div class="text-xs font-mono text-slate-500 dark:text-text-secondary mt-0.5">TASK-402</div>
+</div>
+</div>
+<span class="px-2 py-1 rounded text-xs font-medium bg-amber-500/10 text-amber-500 border border-amber-500/20">In Progress</span>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between text-sm">
+<span class="text-slate-500 dark:text-text-secondary">Owner</span>
+<div class="flex items-center gap-2">
+<div class="size-5 rounded-full bg-cover bg-center" data-alt="Avatar of Sarah J." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDDOX3MU5xtxiPQOg2c022s7KiahoYDoYxKpPhoTMLWIJytsj81DpSe_ZVRFcqnGnNDYip6Y6Sllv9NlUBpUr5gYBui_hxXlwIaJsxiVFZ4E7ntgWClJ_nDgnwz7LKfayGNOQ5nNGb6U-hvRVYh_pZ0X4GK0d7BNIhrYRltshfAquABjexNttr28slmgi9cm9gbG57Fw2iuTjjOyjSD2vRP1R4zqqjzGfy-3-P6Fdira0pE3KZ0HwCmEqw8l-hE18ddOlz0LV0v6A');"></div>
+<span class="text-slate-900 dark:text-slate-200 font-medium">Sarah J. (Infra)</span>
+</div>
+</div>
+<div class="flex justify-between text-sm">
+<span class="text-slate-500 dark:text-text-secondary">Due Date</span>
+<span class="text-slate-900 dark:text-slate-200 font-medium">Oct 24, 2023</span>
+</div>
+<div class="h-1 w-full bg-slate-100 dark:bg-background-dark rounded-full overflow-hidden mt-2">
+<div class="h-full bg-amber-500 w-3/5"></div>
+</div>
+<div class="text-xs text-right text-slate-400 dark:text-text-secondary">60% Complete</div>
+</div>
+<button class="mt-6 w-full py-2 flex items-center justify-center gap-2 border border-slate-200 dark:border-border-dark rounded-lg text-sm text-slate-500 dark:text-text-secondary hover:text-primary hover:border-primary/50 transition-colors">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+                        Change Blocker
+                    </button>
+</div>
+</div>
+<!-- Middle: Connector & Configuration -->
+<div class="lg:col-span-4 flex flex-col justify-center items-center relative py-6 lg:py-0">
+<!-- SVG Connector Line (Visible only on Large Screens) -->
+<div class="absolute inset-0 hidden lg:flex items-center justify-center pointer-events-none z-0">
+<svg class="absolute top-0 left-0" height="100%" width="100%">
+<defs>
+<lineargradient id="gradientLine" x1="0%" x2="100%" y1="0%" y2="0%">
+<stop offset="0%" style="stop-color:#f59e0b;stop-opacity:1"></stop> <!-- Amber for blocker -->
+<stop offset="100%" style="stop-color:#0df2f2;stop-opacity:1"></stop> <!-- Cyan for blocked -->
+</lineargradient>
+<marker id="arrowhead" markerheight="7" markerwidth="10" orient="auto" refx="9" refy="3.5">
+<polygon fill="#0df2f2" points="0 0, 10 3.5, 0 7"></polygon>
+</marker>
+</defs>
+<line class="animate-dash" marker-end="url(#arrowhead)" stroke="url(#gradientLine)" stroke-dasharray="8,4" stroke-width="2" x1="0" x2="100%" y1="50%" y2="50%"></line>
+</svg>
+</div>
+<!-- Controls Card -->
+<div class="relative z-10 w-full bg-slate-50 dark:bg-[#122828] border border-slate-200 dark:border-border-dark rounded-xl p-5 shadow-lg backdrop-blur-sm">
+<h4 class="text-sm font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+                        Edge Configuration
+                    </h4>
+<!-- Dependency Type -->
+<div class="mb-5">
+<label class="block text-xs font-medium text-slate-500 dark:text-text-secondary mb-2 uppercase tracking-wide">Dependency Mode</label>
+<div class="flex p-1 bg-white dark:bg-card-dark rounded-lg border border-slate-200 dark:border-border-dark">
+<button class="flex-1 py-1.5 px-3 rounded text-sm font-medium text-slate-500 dark:text-text-secondary hover:text-slate-900 dark:hover:text-white transition-colors">Planned</button>
+<button class="flex-1 py-1.5 px-3 rounded bg-primary/10 text-primary border border-primary/20 text-sm font-medium shadow-sm">Active</button>
+</div>
+</div>
+<!-- Lag/Lead Time -->
+<div class="mb-5">
+<label class="block text-xs font-medium text-slate-500 dark:text-text-secondary mb-2 uppercase tracking-wide">Time Buffer (Lag)</label>
+<div class="flex items-center gap-2">
+<button class="size-8 flex items-center justify-center rounded bg-slate-200 dark:bg-card-dark text-slate-600 dark:text-white hover:bg-primary/20 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm">remove</span>
+</button>
+<div class="flex-1 text-center font-mono text-slate-900 dark:text-white bg-slate-100 dark:bg-background-dark py-1.5 rounded border border-slate-200 dark:border-border-dark">2 Days</div>
+<button class="size-8 flex items-center justify-center rounded bg-slate-200 dark:bg-card-dark text-slate-600 dark:text-white hover:bg-primary/20 hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-sm">add</span>
+</button>
+</div>
+</div>
+<!-- Impact Level -->
+<div>
+<label class="block text-xs font-medium text-slate-500 dark:text-text-secondary mb-2 uppercase tracking-wide">Impact Severity</label>
+<select class="w-full bg-white dark:bg-card-dark border border-slate-200 dark:border-border-dark text-slate-900 dark:text-white text-sm rounded-lg focus:ring-primary focus:border-primary block p-2.5">
+<option>Low - Can proceed with partials</option>
+<option selected="">High - Full blocking</option>
+<option>Critical - Halts Release</option>
+</select>
+</div>
+<!-- Status Pill -->
+<div class="mt-6 flex justify-center">
+<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-green-500/10 text-green-500 border border-green-500/20">
+<span class="size-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                            Link Acknowledged
+                        </span>
+</div>
+</div>
+</div>
+<!-- Right Node: Blocked -->
+<div class="lg:col-span-4 flex flex-col gap-4">
+<div class="flex items-center justify-end text-slate-400 dark:text-text-secondary uppercase text-xs font-bold tracking-wider mb-2">
+<span>Blocked Task (Target)</span>
+</div>
+<div class="relative group p-6 rounded-xl border border-slate-200 dark:border-border-dark bg-white dark:bg-card-dark shadow-sm hover:border-primary/50 transition-all">
+<div class="flex justify-between items-start mb-4">
+<div class="flex items-center gap-3">
+<div class="bg-primary/20 p-2 rounded-lg text-primary">
+<span class="material-symbols-outlined">api</span>
+</div>
+<div>
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">API Integration</h3>
+<div class="text-xs font-mono text-slate-500 dark:text-text-secondary mt-0.5">TASK-489</div>
+</div>
+</div>
+<span class="px-2 py-1 rounded text-xs font-medium bg-slate-100 dark:bg-background-dark text-slate-500 dark:text-text-secondary border border-slate-200 dark:border-border-dark">Pending</span>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between text-sm">
+<span class="text-slate-500 dark:text-text-secondary">Owner</span>
+<div class="flex items-center gap-2">
+<div class="size-5 rounded-full bg-cover bg-center" data-alt="Avatar of Mike R." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD0QyJSEGR6bpodN4Dgcgo5Hz7tmyZgNJBeMeZhFXdtYNPBmhqsCqCZfjcIz-bs_q9LuJfkbC9k2AnDXSSkPC1pE0RdIFI-_OTswj3y6B6edtvBpwpudzKACWbGPlVIyE12HSzJPzNmk-8uMIM_3b7sf-V2aPybgKWz-2W98Ayg_btnY0TcGd030nw2wv52gvTqoFXvHVnBUvJA--sdPbXPPEFvPZImYPLSNT3FZc4ZdDJMZckHUaIkAvxPJ0EKieW-nEJUjOco5A');"></div>
+<span class="text-slate-900 dark:text-slate-200 font-medium">Mike R. (Backend)</span>
+</div>
+</div>
+<div class="flex justify-between text-sm">
+<span class="text-slate-500 dark:text-text-secondary">Start Date</span>
+<span class="text-slate-900 dark:text-slate-200 font-medium">Oct 26, 2023</span>
+</div>
+<div class="h-1 w-full bg-slate-100 dark:bg-background-dark rounded-full overflow-hidden mt-2">
+<div class="h-full bg-primary w-0"></div> <!-- 0% progress -->
+</div>
+<div class="text-xs text-right text-slate-400 dark:text-text-secondary">0% Complete</div>
+</div>
+<div class="mt-6 p-3 bg-red-500/5 border border-red-500/10 rounded-lg">
+<div class="flex items-start gap-2">
+<span class="material-symbols-outlined text-red-500 text-sm mt-0.5">warning</span>
+<p class="text-xs text-red-400 leading-relaxed">
+                                This task cannot start until <span class="font-bold">TASK-402</span> is completed. Current lag buffer puts start date at risk.
+                            </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Context & Communication Section -->
+<div class="w-full mt-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+<!-- Activity / Context -->
+<div class="flex flex-col gap-4">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">chat</span>
+                    Dependency Context
+                </h3>
+<div class="bg-white dark:bg-card-dark border border-slate-200 dark:border-border-dark rounded-xl flex flex-col h-full min-h-[300px]">
+<div class="flex-1 p-4 space-y-4 overflow-y-auto max-h-[300px] custom-scrollbar">
+<!-- Message Item -->
+<div class="flex gap-3">
+<div class="size-8 rounded-full bg-cover bg-center shrink-0" data-alt="User avatar" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAfD9awsBBlooFf9AvlPAoaj6s4FnDUwHL9lkrsEBIDgKHzAivQjYPGxuTb02ZFTvUngbeTeJZr1rkpLT3v3PQt3UY6c_WB1HQDQer6xEy0NtFX9KmncITDeGeKpBrE8WnQSmq0aacXYTHI9hYro0Ihed43Az5F_K2ARc4ecop6W0rlTLm92MPtXjTLlt7vl56AUYaP4gvCj1QOZJ9YuGW_kFRonbZ8N_UHTEzLLdlOgELk3bUj8Gkaa4KcK48WXpLHXCvmlp--2Q');"></div>
+<div class="flex flex-col gap-1">
+<div class="flex items-baseline gap-2">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Sarah J.</span>
+<span class="text-xs text-slate-400 dark:text-text-secondary">2 days ago</span>
+</div>
+<div class="bg-slate-50 dark:bg-background-dark p-3 rounded-tr-xl rounded-br-xl rounded-bl-xl text-sm text-slate-600 dark:text-slate-300 border border-slate-100 dark:border-border-dark">
+                                    I've marked this as a hard blocker. We're refactoring the schema, so the API endpoints will break if you start early.
+                                </div>
+</div>
+</div>
+<!-- Message Item -->
+<div class="flex gap-3 flex-row-reverse">
+<div class="size-8 rounded-full bg-cover bg-center shrink-0" data-alt="User avatar" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDpfdAk2lU7PolNB8mxNsN-lsPDeaUfwSLT0L4Hkue6wwgDC0pBfDOU4eU-65PXi9ykBIITNxTX8ffqasZxfE9gPmlrEzA6eURUqjYWmWi3_ZKgQbeC8ujQu1Ze45u3LNlZVyvaytdgnqh3XUL0eVYj0ZcyDCerLlYDzHQFM3WtYfIrvd8Ws_mfRqsgzIpFLgf6s4in0BLhnXOQ-Lyk9dhkJ8PXI0SFHpPagoLy_w0KKFOjZuyXCyVZFJksbiJT-8-Bj24MNOrNFQ');"></div>
+<div class="flex flex-col gap-1 items-end">
+<div class="flex items-baseline gap-2">
+<span class="text-xs text-slate-400 dark:text-text-secondary">Yesterday</span>
+<span class="text-sm font-bold text-slate-900 dark:text-white">Mike R.</span>
+</div>
+<div class="bg-primary/10 p-3 rounded-tl-xl rounded-bl-xl rounded-br-xl text-sm text-slate-900 dark:text-white border border-primary/20">
+                                    Understood. Acknowledged. We will wait for the migration sign-off. Can you add a 2-day buffer just in case?
+                                </div>
+</div>
+</div>
+<!-- System Note -->
+<div class="flex justify-center my-2">
+<span class="text-[10px] font-mono text-slate-400 dark:text-text-secondary bg-slate-100 dark:bg-background-dark px-2 py-1 rounded border border-slate-200 dark:border-border-dark">
+                                Dependency updated to ACTIVE by System • Yesterday 14:00
+                            </span>
+</div>
+</div>
+<!-- Input Area -->
+<div class="p-4 border-t border-slate-200 dark:border-border-dark bg-slate-50/50 dark:bg-background-dark/50 rounded-b-xl">
+<div class="flex gap-2">
+<input class="flex-1 bg-white dark:bg-[#1a3333] border border-slate-200 dark:border-border-dark rounded-lg px-4 text-sm text-slate-900 dark:text-white focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Add a note or context..." type="text"/>
+<button class="bg-slate-200 dark:bg-border-dark hover:bg-primary hover:text-background-dark text-slate-600 dark:text-white px-3 py-2 rounded-lg transition-colors">
+<span class="material-symbols-outlined text-[20px]">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Analysis / Metrics -->
+<div class="flex flex-col gap-4">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">monitoring</span>
+                    Impact Analysis
+                </h3>
+<div class="grid grid-cols-2 gap-4 h-full">
+<div class="bg-white dark:bg-card-dark border border-slate-200 dark:border-border-dark rounded-xl p-5 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="text-xs text-slate-500 dark:text-text-secondary uppercase font-bold">Cascade Risk</span>
+<span class="text-2xl font-bold text-slate-900 dark:text-white mt-1">Low</span>
+</div>
+<div class="bg-green-500/10 p-1.5 rounded text-green-500">
+<span class="material-symbols-outlined text-lg">shield</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="w-full bg-slate-100 dark:bg-background-dark h-1.5 rounded-full overflow-hidden">
+<div class="bg-green-500 h-full w-[25%]"></div>
+</div>
+<p class="text-[10px] text-slate-400 mt-2">Only 2 downstream tasks affected.</p>
+</div>
+</div>
+<div class="bg-white dark:bg-card-dark border border-slate-200 dark:border-border-dark rounded-xl p-5 flex flex-col justify-between">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="text-xs text-slate-500 dark:text-text-secondary uppercase font-bold">Total Slack</span>
+<span class="text-2xl font-bold text-slate-900 dark:text-white mt-1">4 Days</span>
+</div>
+<div class="bg-primary/10 p-1.5 rounded text-primary">
+<span class="material-symbols-outlined text-lg">schedule</span>
+</div>
+</div>
+<p class="text-[10px] text-slate-400 mt-2">Combined buffer available before critical path impact.</p>
+</div>
+<div class="col-span-2 bg-white dark:bg-card-dark border border-slate-200 dark:border-border-dark rounded-xl p-5">
+<div class="flex items-center justify-between mb-3">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Historical Reliability</span>
+<span class="text-xs bg-slate-100 dark:bg-background-dark px-2 py-0.5 rounded text-slate-500 dark:text-text-secondary">Last 3 Sprints</span>
+</div>
+<div class="flex items-center gap-4">
+<div class="flex flex-col items-center">
+<span class="text-xl font-bold text-amber-500">85%</span>
+<span class="text-[10px] text-slate-400 uppercase">On Time</span>
+</div>
+<div class="h-8 w-px bg-slate-200 dark:bg-border-dark"></div>
+<div class="flex-1">
+<p class="text-xs text-slate-500 dark:text-text-secondary leading-relaxed">
+                                    The <span class="text-slate-900 dark:text-white font-medium">Infra Team</span> usually delivers within buffer, but database tasks have a +1.5 day variance historically.
+                                </p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

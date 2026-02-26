@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ripple - Coordination Metrics Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0df2f2",
+                        "primary-content": "#003838",
+                        "background-light": "#f5f8f8",
+                        "background-dark": "#102323", // Dark teal-black base
+                        "surface-dark": "#162e2e",    // Slightly lighter for cards
+                        "surface-darker": "#0d1b1b",  // Darker for inputs/backgrounds
+                        "border-dark": "#224949",     // Borders
+                        "text-muted": "#90cbcb",      // Muted text
+                    },
+                    fontFamily: {
+                        display: ["Inter", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.25rem",
+                        lg: "0.5rem",
+                        xl: "0.75rem",
+                        full: "9999px",
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-x-hidden">
+<!-- Top Navigation -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-border-dark px-6 py-3 bg-surface-darker sticky top-0 z-50">
+<div class="flex items-center gap-8">
+<div class="flex items-center gap-3 text-white">
+<div class="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-2xl">waves</span>
+</div>
+<h2 class="text-white text-lg font-bold leading-tight tracking-tight">Ripple</h2>
+</div>
+<nav class="hidden md:flex items-center gap-1">
+<a class="text-white hover:bg-primary/10 px-3 py-2 rounded-lg text-sm font-medium transition-colors" href="#">Dashboard</a>
+<a class="text-text-muted hover:text-white hover:bg-white/5 px-3 py-2 rounded-lg text-sm font-medium transition-colors" href="#">Teams</a>
+<a class="text-text-muted hover:text-white hover:bg-white/5 px-3 py-2 rounded-lg text-sm font-medium transition-colors" href="#">Dependencies</a>
+<a class="text-text-muted hover:text-white hover:bg-white/5 px-3 py-2 rounded-lg text-sm font-medium transition-colors" href="#">Settings</a>
+</nav>
+</div>
+<div class="flex flex-1 justify-end gap-6 items-center">
+<label class="hidden sm:flex flex-col min-w-40 h-10 w-64 group relative">
+<div class="flex w-full flex-1 items-stretch rounded-lg h-full bg-surface-dark border border-border-dark group-focus-within:border-primary/50 transition-colors">
+<div class="text-text-muted flex items-center justify-center pl-3 pr-2">
+<span class="material-symbols-outlined text-xl">search</span>
+</div>
+<input class="flex w-full min-w-0 flex-1 bg-transparent border-none text-white focus:outline-0 focus:ring-0 placeholder:text-text-muted/50 px-0 text-sm font-normal leading-normal" placeholder="Search dependencies..." value=""/>
+</div>
+</label>
+<div class="flex items-center gap-3">
+<button class="flex items-center justify-center size-10 rounded-full hover:bg-white/5 text-text-muted transition-colors relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 size-2 bg-primary rounded-full ring-2 ring-background-dark"></span>
+</button>
+<div class="bg-center bg-no-repeat bg-cover rounded-full size-9 ring-2 ring-border-dark" data-alt="User profile picture" style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuCyRdZ4KprhCp49b5Zygu2wyMIRMeDEZvxu_tigPWGo8V2N0CjzIiTtXBRACunmm8KCu9PLLeNvtqqHc0zTuLNtVZTjQR1BXCJU61U_1nvD-vOTT8zbke2evG97dOR2EnI0zNcsJhrCenZlgshzJoVHwPYxPjnXbFrpEgsQnfr151SWTpj0oHwSAJ5_VSw0WX1P_nD-2XBCjzR-jTbwDdp2A7Rnz_MeihmQBJbP0tlXkW6G2IoAIJB2OHgUPO_hUqQ9cYRNSu8zkQ");'></div>
+</div>
+</div>
+</header>
+<main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+<div class="flex flex-col gap-2">
+<h1 class="text-white text-3xl md:text-4xl font-bold tracking-tight">Coordination Metrics</h1>
+<p class="text-text-muted text-base">Real-time dependency intelligence and blocking analysis.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-4 h-10 rounded-lg bg-surface-dark hover:bg-white/5 border border-border-dark text-white text-sm font-medium transition-colors">
+<span class="material-symbols-outlined text-[18px]">calendar_today</span>
+<span>Last 30 Days</span>
+</button>
+<button class="flex items-center gap-2 px-4 h-10 rounded-lg bg-primary hover:bg-primary/90 text-primary-content text-sm font-bold shadow-lg shadow-primary/20 transition-all">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Export Report</span>
+</button>
+</div>
+</div>
+<!-- KPI Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- Card 1 -->
+<div class="flex flex-col gap-3 rounded-xl p-5 bg-surface-dark border border-border-dark shadow-sm relative overflow-hidden group">
+<div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-primary">timer</span>
+</div>
+<div class="flex items-center justify-between">
+<p class="text-text-muted text-sm font-medium">Avg Unblock Time</p>
+<span class="material-symbols-outlined text-text-muted text-lg">info</span>
+</div>
+<div>
+<p class="text-white text-3xl font-bold tracking-tight">14h</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[#fa5c38] text-sm">trending_down</span>
+<p class="text-[#fa5c38] text-sm font-medium">-12%</p>
+<span class="text-text-muted/60 text-xs ml-1">vs last month</span>
+</div>
+</div>
+<div class="w-full bg-surface-darker rounded-full h-1 mt-auto">
+<div class="bg-[#fa5c38] h-1 rounded-full" style="width: 65%"></div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="flex flex-col gap-3 rounded-xl p-5 bg-surface-dark border border-border-dark shadow-sm relative overflow-hidden group">
+<div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-primary">block</span>
+</div>
+<div class="flex items-center justify-between">
+<p class="text-text-muted text-sm font-medium">Total Blocked Days</p>
+<span class="material-symbols-outlined text-text-muted text-lg">info</span>
+</div>
+<div>
+<p class="text-white text-3xl font-bold tracking-tight">128d</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[#0bda50] text-sm">trending_up</span>
+<p class="text-[#0bda50] text-sm font-medium">+5%</p>
+<span class="text-text-muted/60 text-xs ml-1">vs last month</span>
+</div>
+</div>
+<div class="w-full bg-surface-darker rounded-full h-1 mt-auto">
+<div class="bg-[#0bda50] h-1 rounded-full" style="width: 45%"></div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="flex flex-col gap-3 rounded-xl p-5 bg-surface-dark border border-border-dark shadow-sm relative overflow-hidden group">
+<div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-primary">hub</span>
+</div>
+<div class="flex items-center justify-between">
+<p class="text-text-muted text-sm font-medium">Active Dependencies</p>
+<span class="material-symbols-outlined text-text-muted text-lg">info</span>
+</div>
+<div>
+<p class="text-white text-3xl font-bold tracking-tight">1,240</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[#0bda50] text-sm">trending_up</span>
+<p class="text-[#0bda50] text-sm font-medium">+2%</p>
+<span class="text-text-muted/60 text-xs ml-1">vs last month</span>
+</div>
+</div>
+<div class="w-full bg-surface-darker rounded-full h-1 mt-auto">
+<div class="bg-primary h-1 rounded-full" style="width: 80%"></div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="flex flex-col gap-3 rounded-xl p-5 bg-surface-dark border border-border-dark shadow-sm relative overflow-hidden group">
+<div class="absolute right-0 top-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
+<span class="material-symbols-outlined text-6xl text-primary">warning</span>
+</div>
+<div class="flex items-center justify-between">
+<p class="text-text-muted text-sm font-medium">Critical Bottlenecks</p>
+<span class="material-symbols-outlined text-text-muted text-lg">info</span>
+</div>
+<div>
+<p class="text-white text-3xl font-bold tracking-tight">5</p>
+<div class="flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[#fa5c38] text-sm">trending_down</span>
+<p class="text-[#fa5c38] text-sm font-medium">-1%</p>
+<span class="text-text-muted/60 text-xs ml-1">vs last month</span>
+</div>
+</div>
+<div class="w-full bg-surface-darker rounded-full h-1 mt-auto">
+<div class="bg-[#fa5c38] h-1 rounded-full" style="width: 20%"></div>
+</div>
+</div>
+</div>
+<!-- Main Content Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<!-- Chart: Avg Unblock Time Trend -->
+<div class="lg:col-span-2 rounded-xl bg-surface-dark border border-border-dark p-6 flex flex-col">
+<div class="flex items-start justify-between mb-6">
+<div>
+<h3 class="text-white text-lg font-bold leading-tight">Resolution Efficiency</h3>
+<p class="text-text-muted text-sm mt-1">Average time to unblock dependencies over time</p>
+</div>
+<button class="text-text-muted hover:text-white transition-colors">
+<span class="material-symbols-outlined">more_horiz</span>
+</button>
+</div>
+<div class="flex-1 min-h-[240px] w-full relative">
+<!-- Custom SVG Chart -->
+<svg class="w-full h-full" fill="none" preserveaspectratio="none" viewbox="0 0 800 300" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="gradientPrimary" x1="0" x2="0" y1="0" y2="300">
+<stop stop-color="#0df2f2" stop-opacity="0.2"></stop>
+<stop offset="1" stop-color="#0df2f2" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+<!-- Grid lines -->
+<line stroke="#224949" stroke-width="1" x1="0" x2="800" y1="299" y2="299"></line>
+<line stroke="#224949" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="800" y1="225" y2="225"></line>
+<line stroke="#224949" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="800" y1="150" y2="150"></line>
+<line stroke="#224949" stroke-dasharray="4 4" stroke-width="1" x1="0" x2="800" y1="75" y2="75"></line>
+<!-- Area path -->
+<path d="M0 250 C 50 240, 100 200, 150 210 S 250 150, 300 160 S 400 100, 450 120 S 550 50, 600 60 S 700 80, 800 40 L 800 300 L 0 300 Z" fill="url(#gradientPrimary)"></path>
+<!-- Line path -->
+<path d="M0 250 C 50 240, 100 200, 150 210 S 250 150, 300 160 S 400 100, 450 120 S 550 50, 600 60 S 700 80, 800 40" fill="none" stroke="#0df2f2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"></path>
+<!-- Points -->
+<circle cx="150" cy="210" fill="#102323" r="4" stroke="#0df2f2" stroke-width="2"></circle>
+<circle cx="300" cy="160" fill="#102323" r="4" stroke="#0df2f2" stroke-width="2"></circle>
+<circle cx="450" cy="120" fill="#102323" r="4" stroke="#0df2f2" stroke-width="2"></circle>
+<circle cx="600" cy="60" fill="#102323" r="4" stroke="#0df2f2" stroke-width="2"></circle>
+</svg>
+</div>
+<div class="flex justify-between mt-4 text-xs font-medium text-text-muted uppercase tracking-wider">
+<span>Week 1</span>
+<span>Week 2</span>
+<span>Week 3</span>
+<span>Week 4</span>
+</div>
+</div>
+<!-- Blocked Time Distribution -->
+<div class="rounded-xl bg-surface-dark border border-border-dark p-6 flex flex-col">
+<div class="mb-6">
+<h3 class="text-white text-lg font-bold leading-tight">Blocked Time by Dept</h3>
+<p class="text-text-muted text-sm mt-1">Total accumulated delays</p>
+</div>
+<div class="flex-1 flex flex-col justify-end gap-4 min-h-[240px]">
+<!-- Bar Item -->
+<div class="group cursor-pointer">
+<div class="flex justify-between text-sm mb-1">
+<span class="text-white font-medium">Engineering</span>
+<span class="text-text-muted">64d (50%)</span>
+</div>
+<div class="w-full bg-surface-darker rounded-full h-3">
+<div class="bg-primary h-3 rounded-full group-hover:bg-primary/80 transition-colors" style="width: 50%"></div>
+</div>
+</div>
+<!-- Bar Item -->
+<div class="group cursor-pointer">
+<div class="flex justify-between text-sm mb-1">
+<span class="text-white font-medium">Product</span>
+<span class="text-text-muted">38d (30%)</span>
+</div>
+<div class="w-full bg-surface-darker rounded-full h-3">
+<div class="bg-[#90cbcb] h-3 rounded-full group-hover:bg-[#90cbcb]/80 transition-colors" style="width: 30%"></div>
+</div>
+</div>
+<!-- Bar Item -->
+<div class="group cursor-pointer">
+<div class="flex justify-between text-sm mb-1">
+<span class="text-white font-medium">Design</span>
+<span class="text-text-muted">19d (15%)</span>
+</div>
+<div class="w-full bg-surface-darker rounded-full h-3">
+<div class="bg-[#5c8b8b] h-3 rounded-full group-hover:bg-[#5c8b8b]/80 transition-colors" style="width: 15%"></div>
+</div>
+</div>
+<!-- Bar Item -->
+<div class="group cursor-pointer">
+<div class="flex justify-between text-sm mb-1">
+<span class="text-white font-medium">Sales</span>
+<span class="text-text-muted">7d (5%)</span>
+</div>
+<div class="w-full bg-surface-darker rounded-full h-3">
+<div class="bg-[#3b5e5e] h-3 rounded-full group-hover:bg-[#3b5e5e]/80 transition-colors" style="width: 5%"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottleneck Teams List -->
+<div class="rounded-xl bg-surface-dark border border-border-dark p-6 flex flex-col h-full lg:col-span-1">
+<div class="flex items-center justify-between mb-4">
+<h3 class="text-white text-lg font-bold leading-tight">Top Bottlenecks</h3>
+<button class="text-primary text-sm font-medium hover:text-primary/80">View All</button>
+</div>
+<div class="space-y-4">
+<!-- Team Item -->
+<div class="flex items-center gap-4 p-3 rounded-lg hover:bg-white/5 transition-colors border border-transparent hover:border-border-dark">
+<div class="size-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xs" data-alt="Gradient avatar for team">
+                            PLAT
+                        </div>
+<div class="flex-1 min-w-0">
+<h4 class="text-white text-sm font-bold truncate">Platform Infra</h4>
+<p class="text-text-muted text-xs truncate">12 blocking dependencies</p>
+</div>
+<div class="text-right">
+<p class="text-[#fa5c38] text-sm font-bold">High</p>
+<p class="text-text-muted text-xs">Impact</p>
+</div>
+</div>
+<!-- Team Item -->
+<div class="flex items-center gap-4 p-3 rounded-lg hover:bg-white/5 transition-colors border border-transparent hover:border-border-dark">
+<div class="size-10 rounded-full bg-gradient-to-br from-orange-400 to-pink-500 flex items-center justify-center text-white font-bold text-xs" data-alt="Gradient avatar for team">
+                            MBL
+                        </div>
+<div class="flex-1 min-w-0">
+<h4 class="text-white text-sm font-bold truncate">Mobile Checkout</h4>
+<p class="text-text-muted text-xs truncate">8 blocking dependencies</p>
+</div>
+<div class="text-right">
+<p class="text-[#facc15] text-sm font-bold">Med</p>
+<p class="text-text-muted text-xs">Impact</p>
+</div>
+</div>
+<!-- Team Item -->
+<div class="flex items-center gap-4 p-3 rounded-lg hover:bg-white/5 transition-colors border border-transparent hover:border-border-dark">
+<div class="size-10 rounded-full bg-gradient-to-br from-green-400 to-cyan-500 flex items-center justify-center text-white font-bold text-xs" data-alt="Gradient avatar for team">
+                            API
+                        </div>
+<div class="flex-1 min-w-0">
+<h4 class="text-white text-sm font-bold truncate">Core API</h4>
+<p class="text-text-muted text-xs truncate">5 blocking dependencies</p>
+</div>
+<div class="text-right">
+<p class="text-[#facc15] text-sm font-bold">Med</p>
+<p class="text-text-muted text-xs">Impact</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Visualization: Dependency Depth -->
+<div class="lg:col-span-2 rounded-xl bg-surface-dark border border-border-dark p-6 overflow-hidden">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+<div>
+<h3 class="text-white text-lg font-bold leading-tight">Dependency Network Depth</h3>
+<p class="text-text-muted text-sm mt-1">Visualizing cross-team dependency chains</p>
+</div>
+<div class="flex gap-2">
+<span class="inline-flex items-center rounded-md bg-surface-darker px-2 py-1 text-xs font-medium text-text-muted ring-1 ring-inset ring-border-dark">Depth: 4 Levels</span>
+<span class="inline-flex items-center rounded-md bg-surface-darker px-2 py-1 text-xs font-medium text-text-muted ring-1 ring-inset ring-border-dark">Nodes: 24</span>
+</div>
+</div>
+<div class="relative w-full h-[320px] bg-surface-darker rounded-lg border border-border-dark flex items-center justify-center overflow-hidden">
+<!-- Abstract Network Visualization Background -->
+<div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#224949 1px, transparent 1px); background-size: 20px 20px;"></div>
+<!-- Nodes & Links simulation -->
+<svg class="w-full h-full absolute inset-0 pointer-events-none">
+<!-- Connecting Lines -->
+<path d="M100 160 C 200 160, 200 80, 300 80" fill="none" stroke="#224949" stroke-width="2"></path>
+<path d="M100 160 C 200 160, 200 240, 300 240" fill="none" stroke="#224949" stroke-width="2"></path>
+<path d="M300 80 C 400 80, 400 120, 500 120" fill="none" stroke="#224949" stroke-width="2"></path>
+<path d="M300 240 C 400 240, 400 200, 500 200" fill="none" stroke="#224949" stroke-width="2"></path>
+<path d="M500 120 C 600 120, 600 160, 700 160" fill="none" stroke="#fa5c38" stroke-dasharray="4 4" stroke-width="2"></path> <!-- Critical Path -->
+</svg>
+<!-- Node 1 (Root) -->
+<div class="absolute left-[80px] top-[140px] z-10">
+<div class="size-10 rounded-full bg-primary flex items-center justify-center shadow-[0_0_15px_rgba(13,242,242,0.4)] ring-4 ring-surface-darker cursor-pointer hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-surface-darker">home_app_logo</span>
+</div>
+</div>
+<!-- Level 2 Nodes -->
+<div class="absolute left-[280px] top-[60px] z-10">
+<div class="size-8 rounded-full bg-[#316868] flex items-center justify-center ring-4 ring-surface-darker cursor-pointer hover:bg-primary hover:text-surface-darker transition-colors text-white">
+<span class="material-symbols-outlined text-sm">dns</span>
+</div>
+</div>
+<div class="absolute left-[280px] top-[220px] z-10">
+<div class="size-8 rounded-full bg-[#316868] flex items-center justify-center ring-4 ring-surface-darker cursor-pointer hover:bg-primary hover:text-surface-darker transition-colors text-white">
+<span class="material-symbols-outlined text-sm">database</span>
+</div>
+</div>
+<!-- Level 3 Nodes -->
+<div class="absolute left-[480px] top-[100px] z-10">
+<div class="size-8 rounded-full bg-[#316868] flex items-center justify-center ring-4 ring-surface-darker cursor-pointer hover:bg-primary hover:text-surface-darker transition-colors text-white">
+<span class="material-symbols-outlined text-sm">api</span>
+</div>
+</div>
+<div class="absolute left-[480px] top-[180px] z-10">
+<div class="size-8 rounded-full bg-[#316868] flex items-center justify-center ring-4 ring-surface-darker cursor-pointer hover:bg-primary hover:text-surface-darker transition-colors text-white">
+<span class="material-symbols-outlined text-sm">lock</span>
+</div>
+</div>
+<!-- Level 4 Node (Problematic) -->
+<div class="absolute left-[680px] top-[140px] z-10 group">
+<div class="absolute -top-8 left-1/2 -translate-x-1/2 bg-[#fa5c38] text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">Blocked</div>
+<div class="size-10 rounded-full bg-[#fa5c38] flex items-center justify-center ring-4 ring-surface-darker shadow-[0_0_15px_rgba(250,92,56,0.4)] cursor-pointer animate-pulse">
+<span class="material-symbols-outlined text-white">warning</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</body></html>

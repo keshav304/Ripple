@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Ripple Login Page</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0df2f2",
+                        "background-light": "#f5f8f8",
+                        "background-dark": "#102222",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+<body class="font-display bg-background-light dark:bg-background-dark min-h-screen flex flex-col text-slate-900 dark:text-slate-100">
+<!-- Top Navigation Bar -->
+<header class="flex items-center justify-between whitespace-nowrap border-b border-solid border-slate-200 dark:border-slate-800 bg-background-light dark:bg-background-dark px-6 py-4 lg:px-10">
+<div class="flex items-center gap-3 text-slate-900 dark:text-white">
+<div class="size-6 text-primary">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C25.7818 14.2173 33.7827 22.2182 44 24C33.7827 25.7818 25.7818 33.7827 24 44C22.2182 33.7827 14.2173 25.7818 4 24C14.2173 22.2182 22.2182 14.2173 24 4Z" fill="currentColor"></path>
+</svg>
+</div>
+<h2 class="text-xl font-bold leading-tight tracking-[-0.015em]">Ripple</h2>
+</div>
+<div class="hidden md:flex flex-1 justify-end gap-8">
+<div class="flex items-center gap-6">
+<a class="text-slate-600 dark:text-slate-300 hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Platform</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Solutions</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Enterprise</a>
+<a class="text-slate-600 dark:text-slate-300 hover:text-primary text-sm font-medium leading-normal transition-colors" href="#">Pricing</a>
+</div>
+<div class="flex gap-3">
+<button class="flex cursor-pointer items-center justify-center overflow-hidden rounded-lg h-9 px-4 bg-transparent border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-bold leading-normal tracking-[0.015em] transition-colors">
+<span class="truncate">Request Demo</span>
+</button>
+</div>
+</div>
+<div class="md:hidden text-slate-900 dark:text-white">
+<span class="material-symbols-outlined cursor-pointer">menu</span>
+</div>
+</header>
+<!-- Main Content Area with Background Pattern -->
+<main class="flex-1 flex items-center justify-center relative overflow-hidden p-4">
+<!-- Abstract Background Pattern (Nodes and Lines) -->
+<div class="absolute inset-0 z-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#0df2f2 1px, transparent 1px); background-size: 32px 32px;"></div>
+<div class="absolute top-0 right-0 -mr-20 -mt-20 w-[500px] h-[500px] bg-primary/20 rounded-full blur-[128px] z-0"></div>
+<div class="absolute bottom-0 left-0 -ml-20 -mb-20 w-[400px] h-[400px] bg-primary/10 rounded-full blur-[100px] z-0"></div>
+<!-- Login Card -->
+<div class="relative z-10 w-full max-w-[440px] flex flex-col bg-white dark:bg-[#162a2a] rounded-xl shadow-[0_8px_30px_rgb(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.4)] border border-slate-200 dark:border-slate-800 overflow-hidden">
+<!-- Hero Image / Brand Area -->
+<div class="relative h-32 w-full bg-cover bg-center flex flex-col justify-end p-6" data-alt="Abstract network connection nodes representing data dependencies" style='background-image: linear-gradient(180deg, rgba(16, 34, 34, 0.4) 0%, rgba(16, 34, 34, 0.95) 100%), url("https://lh3.googleusercontent.com/aida-public/AB6AXuDQRqp8u8Q1sSJEwMzbDHmeft8ULmQcC6QlUKYXhXPljH1HUzBcS5PF_D0at2jGGNCnOAvETaJQ-t3lgiV5rnhxWo37icTNwTCofvFaNY7PWeOAiaWyUe5OoP25o4qRUB74-ub1MHNBpnv1FHLd3FvY-nUeotX-oTluyBv6402OvE7UGop526MWFm7MKy-ykGRoHaHvzyA_p9O7pY_8S2uZmyZapU8cDx60xfE8mG7oaTxLEuuWr43mQC2agY_HAHMI8KNpeWQIMw");'>
+<div class="flex flex-col gap-1 z-10">
+<div class="flex items-center gap-2 mb-1">
+<div class="size-5 text-primary">
+<svg fill="none" viewbox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+<path d="M24 4C25.7818 14.2173 33.7827 22.2182 44 24C33.7827 25.7818 25.7818 33.7827 24 44C22.2182 33.7827 14.2173 25.7818 4 24C14.2173 22.2182 22.2182 14.2173 24 4Z" fill="currentColor"></path>
+</svg>
+</div>
+<h1 class="text-white text-xl font-bold">Ripple</h1>
+</div>
+<p class="text-slate-200 text-sm font-medium">Dependency Intelligence Platform</p>
+</div>
+</div>
+<!-- Login Form -->
+<div class="p-8 pt-6 flex flex-col gap-5">
+<form action="#" class="flex flex-col gap-4" method="POST">
+<label class="flex flex-col gap-1.5">
+<span class="text-slate-700 dark:text-slate-300 text-sm font-medium">Email Address</span>
+<input class="form-input w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-[#1c3636] text-slate-900 dark:text-white h-11 px-3 focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm" placeholder="name@company.com" required="" type="email"/>
+</label>
+<label class="flex flex-col gap-1.5">
+<div class="flex justify-between items-center">
+<span class="text-slate-700 dark:text-slate-300 text-sm font-medium">Password</span>
+<a class="text-xs text-primary hover:text-primary/80 font-medium" href="#">Forgot password?</a>
+</div>
+<div class="relative">
+<input class="form-input w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-[#1c3636] text-slate-900 dark:text-white h-11 pl-3 pr-10 focus:border-primary focus:ring-1 focus:ring-primary placeholder:text-slate-400 dark:placeholder:text-slate-500 text-sm" placeholder="Enter your password" required="" type="password"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility_off</span>
+</button>
+</div>
+</label>
+<button class="mt-2 w-full flex items-center justify-center rounded-lg h-11 bg-primary hover:bg-[#00dada] text-[#102323] text-sm font-bold tracking-[0.015em] transition-colors shadow-sm" type="submit">
+                        Sign In
+                    </button>
+</form>
+<div class="relative flex items-center py-2">
+<div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+<span class="flex-shrink-0 mx-4 text-slate-400 dark:text-slate-500 text-xs font-medium uppercase">Or</span>
+<div class="flex-grow border-t border-slate-200 dark:border-slate-700"></div>
+</div>
+<button class="w-full flex items-center justify-center gap-2 rounded-lg h-11 bg-slate-100 hover:bg-slate-200 dark:bg-[#102222] dark:hover:bg-[#183030] border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-200 text-sm font-medium transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">vpn_key</span>
+                    Sign in with SSO
+                </button>
+</div>
+<!-- Demo Hint -->
+<div class="bg-slate-50 dark:bg-[#102222]/50 border-t border-slate-100 dark:border-slate-800 p-4 text-center">
+<p class="text-slate-500 dark:text-slate-400 text-xs">
+                    Don't have an account? <a class="text-primary hover:text-primary/80 font-medium" href="#">Request a Demo</a> to get started.
+                </p>
+</div>
+</div>
+<footer class="absolute bottom-4 text-center w-full">
+<p class="text-slate-400 dark:text-slate-600 text-xs">© 2023 Ripple Intelligence Inc. All rights reserved.</p>
+</footer>
+</main>
+</body></html>
