@@ -1,4 +1,4 @@
--- Nodex Phase 1 Schema
+-- Ripple Phase 1 Schema
 -- Dependency Intelligence & Coordination Platform
 -- ================================================
 -- Design principles:

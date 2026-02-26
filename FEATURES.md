@@ -1,6 +1,6 @@
-# Nodex — Feature Documentation
+# Ripple — Feature Documentation
 
-> **Nodex** is a Dependency Intelligence & Coordination Platform built to solve cross-team coordination failures in enterprise projects. It makes invisible dependency chains visible and actionable — so teams stop being surprised by what's blocked.
+> **Ripple** is a Dependency Intelligence & Coordination Platform built to solve cross-team coordination failures in enterprise projects. It makes invisible dependency chains visible and actionable — so teams stop being surprised by what's blocked.
 
 ---
 
@@ -36,7 +36,7 @@ In large enterprise projects, teams work in parallel on interconnected deliverab
 - No one knows the transitive chain — that a QA task is blocked by a Backend task that is itself blocked by a Data Engineering schema change
 - PMs manually chase status across teams and still miss things
 
-**Nodex exists to make the dependency graph the single source of truth** — computed, live, and actionable.
+**Ripple exists to make the dependency graph the single source of truth** — computed, live, and actionable.
 
 ---
 
@@ -44,11 +44,11 @@ In large enterprise projects, teams work in parallel on interconnected deliverab
 
 | Principle | What It Means |
 |---|---|
-| **Dependency intelligence, not task management** | Nodex is not Jira. It doesn't track sprints, story points, or workflows. It tracks the *dependency graph between work items*. |
+| **Dependency intelligence, not task management** | Ripple is not Jira. It doesn't track sprints, story points, or workflows. It tracks the *dependency graph between work items*. |
 | **Blocking must be a deliberate signal** | You can't speculatively mark things as blocked. Active blocker edges are only created when someone says "I'm blocked right now on this specific thing" (blocking-as-creation). |
 | **Proactive ≠ reactive** | Planned dependencies (`pending`) are informational. Real-time blockers (`active_blocker`) are operational. The system treats them differently. |
-| **Effective status is computed, not stored** | A task might say `in_progress` but have an unresolved `active_blocker`. Nodex computes the *effective* status on every read, so the truth is always visible. |
-| **Minimal context, maximum signal** | Nodes carry a 120-char title, 300-char context, and 1 URL. Nodex is not a documentation tool — it's a coordination signal layer. |
+| **Effective status is computed, not stored** | A task might say `in_progress` but have an unresolved `active_blocker`. Ripple computes the *effective* status on every read, so the truth is always visible. |
+| **Minimal context, maximum signal** | Nodes carry a 120-char title, 300-char context, and 1 URL. Ripple is not a documentation tool — it's a coordination signal layer. |
 | **Opt-in enforcement** | Acknowledgment requirements and premature-start prevention are per-project toggles. Teams adopt governance at their own pace. |
 
 ---
@@ -255,10 +255,10 @@ A tree view of the entire project with:
 
 ## 6. The Dependency Engine
 
-The dependency engine is the technical core of Nodex. It manages the DAG (directed acyclic graph) of dependencies with the following guarantees:
+The dependency engine is the technical core of Ripple. It manages the DAG (directed acyclic graph) of dependencies with the following guarantees:
 
 ### Cycle Prevention
-Before any edge is created, Nodex runs a BFS (breadth-first search) using a PostgreSQL recursive CTE:
+Before any edge is created, Ripple runs a BFS (breadth-first search) using a PostgreSQL recursive CTE:
 
 ```sql
 WITH RECURSIVE reachable AS (
@@ -305,7 +305,7 @@ These are surfaced via `GET /api/edges/stale` so teams can clean up or re-evalua
 
 ## 7. Blocking-as-Creation — The Core Interaction
 
-This is the single most important design decision in Nodex.
+This is the single most important design decision in Ripple.
 
 **The `blocked` status cannot be set directly.** There is no API to simply change a node's status to `blocked`. Instead, to declare something blocked, you must go through the `POST /api/edges/block` endpoint, which:
 
@@ -328,7 +328,7 @@ This is the single most important design decision in Nodex.
 
 ## 8. Effective Status Computation
 
-Nodex computes the *effective* status of every node at read time — it is never stored in the database. The rules:
+Ripple computes the *effective* status of every node at read time — it is never stored in the database. The rules:
 
 | Stored Status | Active Blocker Edges | Effective Status | Discrepancy? | Extra |
 |---|---|---|---|---|
@@ -756,7 +756,7 @@ These partial indexes keep the index small as the `dependency_edges` table accum
 
 ### Monorepo Structure
 ```
-nodex/
+ripple/
 ├── package.json          # Root scripts (dev, build, db:migrate, db:seed)
 ├── server/
 │   ├── package.json      # Server dependencies
@@ -782,13 +782,13 @@ The Vite dev server proxies `/api` requests to the Fastify server at `localhost:
 
 ## 17. Instrumentation & Metrics
 
-Before Phase 2 work begins, Nodex needs data on whether the product is delivering value. The `GET /api/metrics` endpoint returns a single JSON payload with three categories of signals:
+Before Phase 2 work begins, Ripple needs data on whether the product is delivering value. The `GET /api/metrics` endpoint returns a single JSON payload with three categories of signals:
 
 ### Adoption Signals
 | Metric | What It Tells You |
 |---|---|
 | `totalNodes` / `totalEdges` | Raw scale of usage |
-| `pctNodesWithDependency` | **Key indicator.** If < 40% of tasks have at least one dependency, the product may not be delivering value. Teams might be creating nodes but not connecting them — which means the graph is empty and Nodex is just a task list. |
+| `pctNodesWithDependency` | **Key indicator.** If < 40% of tasks have at least one dependency, the product may not be delivering value. Teams might be creating nodes but not connecting them — which means the graph is empty and Ripple is just a task list. |
 | `weeklyActiveUsers` | Are people coming back? |
 | `avgDailyActiveUsersPerProject` | Per-project engagement density |
 

@@ -26,7 +26,7 @@ export function Layout({ children, activeView, onViewChange }: LayoutProps) {
       {/* Sidebar */}
       <nav style={styles.sidebar}>
         <div style={styles.brand}>
-          <span style={styles.brandIcon}>◈</span> Nodex
+          <span style={styles.brandIcon}>◈</span> Ripple
         </div>
 
         <div style={styles.navSection}>
@@ -58,7 +58,7 @@ export function Layout({ children, activeView, onViewChange }: LayoutProps) {
         {/* Top bar */}
         <header style={styles.topBar}>
           <h2 style={styles.viewTitle}>
-            {navItems.find(n => n.key === activeView)?.label || 'Nodex'}
+            {navItems.find(n => n.key === activeView)?.label || 'Ripple'}
           </h2>
           <button
             onClick={() => { setShowNotifs(prev => { const next = !prev; if (next) refetchNotifs(); return next; }); }}

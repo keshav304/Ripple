@@ -1,7 +1,7 @@
 const API_BASE = '/api';
 
 function getToken(): string | null {
-  return localStorage.getItem('nodex_token');
+  return localStorage.getItem('ripple_token');
 }
 
 async function request<T>(path: string, options?: RequestInit, allowEmpty?: false): Promise<T>;
@@ -57,7 +57,7 @@ export const auth = {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     });
-    localStorage.setItem('nodex_token', data.token);
+    localStorage.setItem('ripple_token', data.token);
     return data;
   },
 
@@ -66,7 +66,7 @@ export const auth = {
       method: 'POST',
       body: JSON.stringify({ email, name, password }),
     });
-    localStorage.setItem('nodex_token', data.token);
+    localStorage.setItem('ripple_token', data.token);
     return data;
   },
 
@@ -75,7 +75,7 @@ export const auth = {
   },
 
   logout() {
-    localStorage.removeItem('nodex_token');
+    localStorage.removeItem('ripple_token');
   },
 
   isLoggedIn() {

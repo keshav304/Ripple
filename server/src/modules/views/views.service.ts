@@ -1,7 +1,7 @@
 import { query } from '../../db/index.js';
 
 /**
- * Computed Views — The core value delivery of Nodex.
+ * Computed Views — The core value delivery of Ripple.
  *
  * These are projections of the dependency graph into actionable lists.
  * All status computation happens here on read (not stored).

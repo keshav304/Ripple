@@ -49,7 +49,7 @@ export async function createUser(
 
 // Precomputed valid bcrypt hash for constant-time comparison when user not found.
 // Generated at module load with the same cost factor (10 rounds) used for real passwords.
-const DUMMY_HASH = bcrypt.hashSync('__nodex_dummy_password__', 10);
+const DUMMY_HASH = bcrypt.hashSync('__ripple_dummy_password__', 10);
 
 export async function verifyCredentials(
   email: string,

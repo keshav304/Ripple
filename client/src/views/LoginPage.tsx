@@ -24,7 +24,7 @@ export function LoginPage() {
   return (
     <div style={styles.container}>
       <div style={styles.card}>
-        <h1 style={styles.logo}>◈ Nodex</h1>
+        <h1 style={styles.logo}>◈ Ripple</h1>
         <p style={styles.tagline}>Dependency Intelligence Platform</p>
         <form onSubmit={handleSubmit} style={styles.form}>
           <label htmlFor="login-email" style={{ fontSize: 13, fontWeight: 500, color: '#555' }}>Email</label>

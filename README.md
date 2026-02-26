@@ -1,6 +1,6 @@
-# Nodex — Dependency Intelligence Platform
+# Ripple — Dependency Intelligence Platform
 
-A coordination platform for tracking cross-team dependencies in enterprise projects. Nodex makes invisible dependency chains visible and actionable.
+A coordination platform for tracking cross-team dependencies in enterprise projects. Ripple makes invisible dependency chains visible and actionable.
 
 ## Core Concepts
 
@@ -52,7 +52,7 @@ Server runs on `http://localhost:3001`, client on `http://localhost:5173`.
 ## Architecture
 
 ```
-nodex/
+ripple/
 ├── server/                     # Fastify + TypeScript API
 │   └── src/
 │       ├── config/             # Environment configuration

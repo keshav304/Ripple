@@ -113,7 +113,7 @@ async function main() {
   // ─── Start Server ────────────────────────────────────────────
   try {
     await app.listen({ port: config.server.port, host: config.server.host });
-    console.log(`\n🚀 Nodex server running on http://localhost:${config.server.port}\n`);
+    console.log(`\n🚀 Ripple server running on http://localhost:${config.server.port}\n`);
   } catch (err) {
     app.log.error(err);
     process.exit(1);

@@ -2,7 +2,7 @@ import 'dotenv/config';
 
 export const config = {
   db: {
-    connectionString: process.env.DATABASE_URL || 'postgresql://nodex:nodex@localhost:5432/nodex',
+    connectionString: process.env.DATABASE_URL || 'postgresql://ripple:ripple@localhost:5432/ripple',
   },
   auth: {
     jwtSecret: (() => {

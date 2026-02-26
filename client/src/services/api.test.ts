@@ -40,7 +40,7 @@ describe('auth', () => {
       const result = await api.auth.login('test@test.com', 'password');
 
       expect(result.token).toBe('jwt-token');
-      expect(localStorageMock.setItem).toHaveBeenCalledWith('nodex_token', 'jwt-token');
+      expect(localStorageMock.setItem).toHaveBeenCalledWith('ripple_token', 'jwt-token');
     });
 
     it('throws on failed login', async () => {
@@ -58,15 +58,15 @@ describe('auth', () => {
 
   describe('logout', () => {
     it('removes token from localStorage', () => {
-      store['nodex_token'] = 'some-token';
+      store['ripple_token'] = 'some-token';
       api.auth.logout();
-      expect(localStorageMock.removeItem).toHaveBeenCalledWith('nodex_token');
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith('ripple_token');
     });
   });
 
   describe('isLoggedIn', () => {
     it('returns true when token exists', () => {
-      store['nodex_token'] = 'some-token';
+      store['ripple_token'] = 'some-token';
       expect(api.auth.isLoggedIn()).toBe(true);
     });
 
@@ -78,7 +78,7 @@ describe('auth', () => {
 
 describe('request behavior', () => {
   it('sends Authorization header when token is present', async () => {
-    store['nodex_token'] = 'my-jwt';
+    store['ripple_token'] = 'my-jwt';
     const mockResponse = {
       ok: true,
       status: 200,

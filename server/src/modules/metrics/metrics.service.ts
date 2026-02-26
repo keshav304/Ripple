@@ -3,7 +3,7 @@ import { query } from '../../db/index.js';
 /**
  * Instrumentation & Health Metrics
  *
- * These metrics answer the question: "Is Nodex actually being used well?"
+ * These metrics answer the question: "Is Ripple actually being used well?"
  * They expose adoption signals, graph hygiene, and operational health —
  * the leading indicators of whether the product is delivering value
  * or accumulating friction.
