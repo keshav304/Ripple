@@ -70,8 +70,11 @@ export async function projectRoutes(app: FastifyInstance) {
     if (!(await isProjectOwner(request.params.id, request.user.id))) {
       return reply.status(403).send({ error: 'Forbidden' });
     }
-    const body = updateSettingsSchema.parse(request.body);
-    const project = await updateProjectSettings(request.params.id, body);
+    const settingsValidation = updateSettingsSchema.safeParse(request.body);
+    if (!settingsValidation.success) {
+      return reply.status(400).send({ error: 'Validation error', details: settingsValidation.error.issues });
+    }
+    const project = await updateProjectSettings(request.params.id, settingsValidation.data);
     if (!project) return reply.status(404).send({ error: 'Project not found' });
     return { project };
   });
@@ -81,7 +84,11 @@ export async function projectRoutes(app: FastifyInstance) {
     if (!(await isProjectOwner(request.params.id, request.user.id))) {
       return reply.status(403).send({ error: 'Forbidden' });
     }
-    const body = addMemberSchema.parse(request.body);
+    const memberValidation = addMemberSchema.safeParse(request.body);
+    if (!memberValidation.success) {
+      return reply.status(400).send({ error: 'Validation error', details: memberValidation.error.issues });
+    }
+    const body = memberValidation.data;
     const project = await getProject(request.params.id);
     if (!project) return reply.status(404).send({ error: 'Project not found' });
     await addProjectMember(request.params.id, body.userId, body.role);

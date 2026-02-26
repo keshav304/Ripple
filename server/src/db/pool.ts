@@ -47,6 +47,7 @@ export async function transaction<T>(
   fn: (client: pg.PoolClient) => Promise<T>
 ): Promise<T> {
   const client = await getClient();
+  let rollbackFailed = false;
   try {
     await client.query('BEGIN');
     const result = await fn(client);
@@ -56,11 +57,12 @@ export async function transaction<T>(
     try {
       await client.query('ROLLBACK');
     } catch (rollbackErr) {
+      rollbackFailed = true;
       console.error('ROLLBACK failed during transaction error handling:', rollbackErr);
     }
     throw err;
   } finally {
-    client.release();
+    client.release(rollbackFailed);
   }
 }
 

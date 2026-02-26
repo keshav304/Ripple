@@ -50,12 +50,19 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   // List all users (for assignment dropdowns)
+  const paginationSchema = z.object({
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    offset: z.coerce.number().int().min(0).optional(),
+  });
+
   app.get<{ Querystring: { limit?: string; offset?: string } }>('/api/users', {
     onRequest: [app.authenticate],
-  }, async (request) => {
-    const limit = request.query.limit ? parseInt(request.query.limit, 10) : undefined;
-    const offset = request.query.offset ? parseInt(request.query.offset, 10) : undefined;
-    const result = await listUsers(limit, offset);
+  }, async (request, reply) => {
+    const validation = paginationSchema.safeParse(request.query);
+    if (!validation.success) {
+      return reply.status(400).send({ error: 'Invalid pagination parameters', details: validation.error.issues });
+    }
+    const result = await listUsers(validation.data.limit, validation.data.offset);
     return { users: result.users, total: result.total };
   });
 }

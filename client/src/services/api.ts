@@ -4,7 +4,7 @@ function getToken(): string | null {
   return localStorage.getItem('nodex_token');
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}, allowEmpty = false): Promise<T> {
   const token = getToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -25,15 +25,26 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   if (res.status === 204 || res.headers.get('Content-Length') === '0') {
-    return null as T;
+    if (!allowEmpty) {
+      throw new Error(`Expected JSON response but received empty body (status ${res.status}) from ${path}`);
+    }
+    return undefined as unknown as T;
   }
 
   const contentType = res.headers.get('Content-Type');
   if (!contentType || !contentType.includes('application/json')) {
-    return null as T;
+    if (!allowEmpty) {
+      throw new Error(`Expected JSON response but received Content-Type "${contentType || 'none'}" from ${path}`);
+    }
+    return undefined as unknown as T;
   }
 
   return res.json();
+}
+
+/** Helper for endpoints that return no body (DELETE, mark-read, etc.) */
+async function requestVoid(path: string, options: RequestInit = {}): Promise<void> {
+  await request<unknown>(path, options, true);
 }
 
 // ─── Auth ───────────────────────────────────────────────────────
@@ -143,7 +154,7 @@ export const edges = {
   getIncoming: (nodeId: string) => request<{ edges: any[] }>(`/nodes/${nodeId}/edges/incoming`),
   stale: (projectId?: string) =>
     request<{ edges: any[] }>(`/edges/stale${projectId ? `?projectId=${projectId}` : ''}`),
-  remove: (id: string) => request(`/edges/${id}`, { method: 'DELETE' }),
+  remove: (id: string) => requestVoid(`/edges/${id}`, { method: 'DELETE' }),
 };
 
 // ─── Views ──────────────────────────────────────────────────────
@@ -160,8 +171,8 @@ export const views = {
 export const notifications = {
   unread: () => request<{ notifications: any[]; count: number }>('/notifications/unread'),
   recent: () => request<{ notifications: any[] }>('/notifications'),
-  markRead: (id: string) => request(`/notifications/${id}/read`, { method: 'PATCH' }),
-  markAllRead: () => request('/notifications/read-all', { method: 'POST' }),
+  markRead: (id: string) => requestVoid(`/notifications/${id}/read`, { method: 'PATCH' }),
+  markAllRead: () => requestVoid('/notifications/read-all', { method: 'POST' }),
 };
 
 // ─── Teams ──────────────────────────────────────────────────────

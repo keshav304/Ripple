@@ -22,8 +22,30 @@ ALTER TABLE projects
 ALTER TABLE dependency_edges
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ;
 
--- Backfill existing rows with created_at to preserve historical times
-UPDATE dependency_edges SET updated_at = created_at WHERE updated_at IS NULL;
+-- Backfill existing rows in batches to avoid long locks and WAL bloat
+DO $$
+DECLARE
+  _batch_size INT := 1000;
+  _updated    INT;
+BEGIN
+  LOOP
+    UPDATE dependency_edges
+       SET updated_at = created_at
+     WHERE id IN (
+       SELECT id FROM dependency_edges
+        WHERE updated_at IS NULL
+        LIMIT _batch_size
+        FOR UPDATE SKIP LOCKED
+     );
+    GET DIAGNOSTICS _updated = ROW_COUNT;
+    EXIT WHEN _updated = 0;
+    RAISE NOTICE 'Backfilled % rows in dependency_edges.updated_at', _updated;
+    -- Each iteration commits implicitly when run outside an explicit txn;
+    -- inside migrate.ts's BEGIN/COMMIT wrapper the whole DO block is atomic,
+    -- but the chunking still prevents a single enormous UPDATE plan.
+  END LOOP;
+END
+$$;
 
 -- Now make the column NOT NULL with a default for future rows
 ALTER TABLE dependency_edges
@@ -34,7 +56,14 @@ ALTER TABLE dependency_edges
 ALTER TABLE dependency_edges
   ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ;
 
+-- Drop the replaced index (old name from earlier migration drafts)
+DROP INDEX IF EXISTS idx_edges_fulfilled_pending;
+
 -- Index for archive cron query (fulfilled edges older than N days)
+-- NOTE: Ideally created CONCURRENTLY to avoid locking dependency_edges.
+-- Since this migration runs inside a transaction (via migrate.ts), we create
+-- it non-concurrently here. For production databases with heavy write traffic,
+-- move these CREATE INDEX statements to migration 004 (see 004_concurrent_indexes.sql).
 CREATE INDEX IF NOT EXISTS idx_edges_pending_mode_fulfilled_status
   ON dependency_edges (resolved_at)
   WHERE mode = 'pending' AND status = 'fulfilled' AND archived_at IS NULL;
@@ -73,7 +102,10 @@ CREATE INDEX IF NOT EXISTS idx_failed_events_pending
 --   CREATE TABLE impact_events_y2025m01 PARTITION OF impact_events
 --     FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');
 --
--- For now, we add a covering index to improve audit log query performance:
+-- For now, we add a covering index to improve audit log query performance.
+-- NOTE: On large existing tables this will lock inserts for the duration of
+-- the build.  For production databases, use the CONCURRENTLY variant in
+-- migration 004_concurrent_indexes.sql instead.
 CREATE INDEX IF NOT EXISTS idx_impact_events_created_range
   ON impact_events (created_at, node_id);
 

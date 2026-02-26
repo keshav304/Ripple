@@ -215,7 +215,16 @@ class EventBus {
         const handler = handlers.find(h => h.name === entry.handlerName);
 
         if (!handler) {
-          // Handler no longer registered — remove from queue
+          // Handler no longer registered — mark as abandoned in DB then remove from queue
+          try {
+            await query(
+              `UPDATE failed_events SET resolved_at = now(), error_message = 'Handler no longer registered'
+               WHERE id = $1 AND resolved_at IS NULL`,
+              [entry.id]
+            );
+          } catch (dbErr) {
+            console.error(`[EventBus] Failed to mark orphaned entry ${entry.id} as resolved in DB:`, dbErr);
+          }
           toRemove.add(entry);
           continue;
         }

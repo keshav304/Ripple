@@ -47,8 +47,9 @@ export async function createUser(
   return toSafeUser(rows[0]);
 }
 
-// Precomputed dummy hash for constant-time comparison when user not found
-const DUMMY_HASH = '$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345';
+// Precomputed valid bcrypt hash for constant-time comparison when user not found.
+// Generated at module load with the same cost factor (10 rounds) used for real passwords.
+const DUMMY_HASH = bcrypt.hashSync('__nodex_dummy_password__', 10);
 
 export async function verifyCredentials(
   email: string,

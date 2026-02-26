@@ -228,7 +228,10 @@ export async function generateDailyDigest(userId: string): Promise<Notification 
     body += `Your blockers:\n${topBlockers}\n`;
   }
   if (myStaleNodes.length > 0) {
-    const topStale = myStaleNodes.slice(0, 3).map(n => `  • "${n.title}" (in-progress since ${n.statusChangedAt.toISOString().split('T')[0]})`).join('\n');
+    const topStale = myStaleNodes.slice(0, 3).map(n => {
+      const since = n.statusChangedAt ? new Date(n.statusChangedAt).toISOString().split('T')[0] : 'unknown date';
+      return `  • "${n.title}" (in-progress since ${since})`;
+    }).join('\n');
     body += `Stale items:\n${topStale}`;
   }
 

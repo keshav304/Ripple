@@ -122,15 +122,18 @@ export async function getPlatformMetrics(): Promise<PlatformMetrics> {
     // Average dependency depth (transitive max chain length per blocked start node)
     query<{ avg_depth: string }>(
       `WITH RECURSIVE blocked_depths AS (
-         SELECT from_node_id AS start_node, to_node_id, 1 AS depth
+         SELECT from_node_id AS start_node, to_node_id, 1 AS depth,
+                ARRAY[from_node_id, to_node_id] AS path
          FROM dependency_edges
          WHERE mode = 'active_blocker' AND status = 'unresolved'
          UNION ALL
-         SELECT bd.start_node, de.to_node_id, bd.depth + 1
+         SELECT bd.start_node, de.to_node_id, bd.depth + 1,
+                bd.path || de.to_node_id
          FROM blocked_depths bd
          JOIN dependency_edges de ON de.from_node_id = bd.to_node_id
          WHERE de.mode = 'active_blocker' AND de.status = 'unresolved'
            AND bd.depth < 50
+           AND NOT de.to_node_id = ANY(bd.path)
        ),
        max_depths AS (
          SELECT start_node, max(depth) AS max_depth

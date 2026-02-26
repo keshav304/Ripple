@@ -134,8 +134,15 @@ async function main() {
       digestJob.stop();
       archiveJob.stop();
       eventBus.stopRetrySweep();
-      await Promise.allSettled([app.close(), closePool()]);
-      process.exit(0);
+      const results = await Promise.allSettled([app.close(), closePool()]);
+      let hasFailure = false;
+      for (const r of results) {
+        if (r.status === 'rejected') {
+          hasFailure = true;
+          console.error('Shutdown task failed:', r.reason);
+        }
+      }
+      process.exit(hasFailure ? 1 : 0);
     } catch (err) {
       console.error('Error during shutdown:', err);
       process.exit(1);
