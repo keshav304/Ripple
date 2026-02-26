@@ -16,7 +16,7 @@ export const config = {
   },
   server: {
     port: parseInt(process.env.PORT || '3001', 10),
-    host: process.env.HOST || '0.0.0.0',
+    host: process.env.HOST || '::',
     nodeEnv: process.env.NODE_ENV || 'development',
   },
   notifications: {
