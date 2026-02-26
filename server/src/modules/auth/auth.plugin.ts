@@ -1,5 +1,6 @@
 import { FastifyInstance, FastifyRequest } from 'fastify';
 import fastifyJwt from '@fastify/jwt';
+import fp from 'fastify-plugin';
 import { config } from '../../config/index.js';
 import { getUserById } from './auth.service.js';
 
@@ -17,7 +18,7 @@ declare module '@fastify/jwt' {
   }
 }
 
-export async function authPlugin(app: FastifyInstance) {
+export const authPlugin = fp(async function authPlugin(app: FastifyInstance) {
   await app.register(fastifyJwt, {
     secret: config.auth.jwtSecret,
     sign: { expiresIn: config.auth.jwtExpiresIn },
@@ -35,4 +36,4 @@ export async function authPlugin(app: FastifyInstance) {
       return reply.status(401).send({ error: 'Unauthorized' });
     }
   });
-}
+});
