@@ -6,12 +6,14 @@ export function useFetch<T>(fetcher: () => Promise<T>, deps: any[] = []) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const requestIdRef = useRef(0);
+  const fetcherRef = useRef(fetcher);
+  fetcherRef.current = fetcher;
 
   const refetch = useCallback(() => {
     const id = ++requestIdRef.current;
     setLoading(true);
     setError(null);
-    fetcher()
+    fetcherRef.current()
       .then(result => { if (requestIdRef.current === id) setData(result); })
       .catch(err => {
         if (requestIdRef.current === id) {
@@ -20,23 +22,11 @@ export function useFetch<T>(fetcher: () => Promise<T>, deps: any[] = []) {
         }
       })
       .finally(() => { if (requestIdRef.current === id) setLoading(false); });
-  }, [fetcher, ...deps]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
 
   useEffect(() => {
-    requestIdRef.current++;
-    const id = requestIdRef.current;
-    setLoading(true);
-    setError(null);
-    fetcher()
-      .then(result => { if (requestIdRef.current === id) setData(result); })
-      .catch(err => {
-        if (requestIdRef.current === id) {
-          const message = err instanceof Error ? err.message : typeof err === 'string' ? err : JSON.stringify(err);
-          setError(message);
-        }
-      })
-      .finally(() => { if (requestIdRef.current === id) setLoading(false); });
-    return () => { requestIdRef.current++; };
+    refetch();
   }, [refetch]);
 
   return { data, loading, error, refetch };
