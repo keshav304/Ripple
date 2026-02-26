@@ -461,8 +461,11 @@ export async function getProjectHealth(projectId: string): Promise<ProjectHealth
     // - If own status is 'in_progress' and has unresolved pending → effective is 'in_progress' with warning
     // - Otherwise → own status
     let effectiveStatus = node.status;
+    let hasPendingWarning = false;
     if (node.status === 'in_progress' && hasUnresolvedBlockers) {
       effectiveStatus = 'blocked';
+    } else if (node.status === 'in_progress' && hasUnresolvedPending) {
+      hasPendingWarning = true;
     }
 
     const statusDiscrepancy = effectiveStatus !== node.status;
@@ -482,6 +485,7 @@ export async function getProjectHealth(projectId: string): Promise<ProjectHealth
       statusChangedAt: node.status_changed_at,
       effectiveStatus,
       statusDiscrepancy,
+      hasPendingWarning,
       unresolvedDependencies: unresolvedDeps,
       dependentsWaiting: incomingCountMap.get(node.id) || 0,
     };

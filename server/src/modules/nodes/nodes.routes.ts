@@ -12,6 +12,7 @@ import {
   type NodeStatus,
 } from './nodes.service.js';
 import { createTeam, listTeams, getTeam, updateTeam } from './teams.service.js';
+import { ConflictError, ForbiddenTransitionError } from '../../utils/errors.js';
 
 const createNodeSchema = z.object({
   title: z.string().min(1).max(120),
@@ -123,11 +124,11 @@ export async function nodeRoutes(app: FastifyInstance) {
       if (!node) return reply.status(404).send({ error: 'Node not found' });
       return { node };
     } catch (err: any) {
-      if (err.statusCode === 409) {
-        return reply.status(409).send({ error: err.message });
+      if (err instanceof ConflictError) {
+        return reply.status(err.statusCode).send({ error: err.message });
       }
-      if (err.message?.includes('Cannot mark node as done')) {
-        return reply.status(422).send({ error: err.message });
+      if (err instanceof ForbiddenTransitionError) {
+        return reply.status(err.statusCode).send({ error: err.message });
       }
       throw err;
     }

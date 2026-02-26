@@ -185,16 +185,18 @@ This enables O(1) ancestor/descendant queries without recursive SQL at read time
 
 Uniqueness constraint on `(from_node_id, to_node_id)` — only one edge per direction between any two nodes.
 
+Self-referential edge prevention via `CHECK (from_node_id <> to_node_id)` — a node cannot depend on itself. This is enforced at the database level in addition to application-layer checks.
+
 ### Impact Events Table (Audit Trail)
 Append-only, immutable log of every significant action:
 | Column | Type | Purpose |
 |---|---|---|
-| `node_id` | UUID FK | Which node was affected |
+| `node_id` | UUID FK, nullable | Which node was affected. Nullable with `ON DELETE SET NULL` — audit rows survive node deletion |
 | `node_version` | BIGINT | Version at time of event |
 | `event_type` | VARCHAR | `status_changed`, `dependency_created`, `dependency_resolved`, etc. |
 | `old_value` | JSONB | State before |
 | `new_value` | JSONB | State after |
-| `actor_id` | UUID FK | Who performed the action |
+| `actor_id` | UUID FK, nullable | Who performed the action. `ON DELETE SET NULL` — audit rows survive user deletion |
 
 ---
 
@@ -270,7 +272,7 @@ WITH RECURSIVE reachable AS (
 SELECT 1 FROM reachable WHERE node_id = $fromNodeId LIMIT 1;
 ```
 
-If the target node can reach the source node through existing unresolved edges, the operation is rejected with a 422 error. Self-loops are detected explicitly.
+If the target node can reach the source node through existing unresolved edges, the operation is rejected with a 422 error. Self-loops are detected explicitly at the application layer, and additionally prevented at the database level by the `CHECK (from_node_id <> to_node_id)` constraint on the `dependency_edges` table.
 
 ### Edge Idempotency
 Creating a proactive edge when one already exists between the same pair of nodes is a no-op — it returns the existing edge. This prevents duplicates from race conditions or repeated UI clicks.
@@ -328,15 +330,17 @@ This is the single most important design decision in Nodex.
 
 Nodex computes the *effective* status of every node at read time — it is never stored in the database. The rules:
 
-| Stored Status | Active Blocker Edges | Effective Status | Discrepancy? |
-|---|---|---|---|
-| `done` | Any | `done` | No — owner authority takes precedence |
-| `blocked` | Any | `blocked` | No |
-| `in_progress` | Unresolved `active_blocker` exists | `blocked` | **Yes** ⚠ |
-| `in_progress` | Only `pending` unresolved | `in_progress` | No |
-| `not_started` | Any | `not_started` | No |
+| Stored Status | Active Blocker Edges | Effective Status | Discrepancy? | Extra |
+|---|---|---|---|---|
+| `done` | Any | `done` | No — owner authority takes precedence | |
+| `blocked` | Any | `blocked` | No | |
+| `in_progress` | Unresolved `active_blocker` exists | `blocked` | **Yes** ⚠ | |
+| `in_progress` | Only `pending` unresolved | `in_progress` | No | `hasPendingWarning: true` |
+| `not_started` | Any | `not_started` | No | |
 
 The critical row is `in_progress` + unresolved `active_blocker` → effective `blocked`. This catches the case where someone's blocker completed but a *new* blocker was created, or where the auto-unblock didn't fire due to remaining edges.
+
+When a node is `in_progress` with only `pending` (not active) unresolved edges, the effective status remains `in_progress` but the response includes `hasPendingWarning: true` — signaling that planned dependencies exist which haven't been fulfilled yet. This lets the UI surface a softer warning without escalating to blocked status.
 
 The `statusDiscrepancy` flag is surfaced in the Project Health view as a yellow-highlighted row with a ⚠ badge, alerting PMs to nodes that need attention.
 
@@ -449,7 +453,7 @@ Declared in the schema for future use. When implemented, this will prevent nodes
 ### `requireBlockerResolutionForDone` (default: false)
 When enabled, prevents nodes from being marked as `done` if they have unresolved `active_blocker` edges. The API returns a 422 error with an explanatory message. This is the enforcement counterpart to the "done overrides everything" philosophy — teams who want governance can opt in.
 
-Enforcement is checked inside `changeNodeStatus()`: before allowing a transition to `done`, the service queries the project's setting and counts unresolved active blockers on the node.
+Enforcement is checked inside `changeNodeStatus()`: before allowing a transition to `done`, the service queries the project's setting and counts unresolved active blockers on the node. If unresolved blockers exist, the service throws a `ForbiddenTransitionError` (HTTP 422). Similarly, optimistic concurrency version mismatches throw a `ConflictError` (HTTP 409). Both are custom error classes in `server/src/utils/errors.ts`.
 
 ### `maxDependencyDepth` (default: 20)
 Configures the depth limit for recursive CTE queries (root-blocker chain traversal and blast-radius computation). Lower values improve query performance on projects with deep transitive chains. Exposed via the `?maxDepth=` query parameter on view endpoints, or set globally per project.
@@ -476,11 +480,11 @@ An in-process typed event emitter with strongly-typed event payloads and **dead 
 Handlers run asynchronously via `Promise.allSettled`. All handlers are **named** (for retry identification). If a handler fails:
 
 1. The error is logged to console
-2. A `FailedEventEntry` is added to the **in-memory dead letter queue**
+2. A `FailedEventEntry` (with a unique UUID) is added to the **in-memory dead letter queue**
 3. The failed event is **persisted to the `failed_events` database table** for durability
-4. A **retry sweep** runs every 60 seconds with **exponential backoff** (1min, 2min, 4min)
+4. A **retry sweep** runs every 60 seconds with **exponential backoff** (1min, 2min, 4min) and a **reentrancy guard** to prevent concurrent sweeps
 5. After 3 failed retries, the event is **abandoned** (logged as ABANDONED, kept in DB for forensics)
-6. Successful retries remove the entry from the queue and mark it `resolved` in the DB
+6. Successful retries remove the entry from the queue (matched by UUID) and mark it `resolved` in the DB
 
 The retry sweep is started on server boot (`eventBus.startRetrySweep()`) and stopped on graceful shutdown.
 
@@ -522,17 +526,19 @@ All endpoints are prefixed with `/api` and require JWT authentication unless not
 | `POST` | `/auth/register` | No | Create account. Body: `{ email, name, password, teamId?, timezone? }` |
 | `POST` | `/auth/login` | No | Login. Body: `{ email, password }`. Returns `{ user, token }` |
 | `GET` | `/auth/me` | Yes | Get current user from JWT |
-| `GET` | `/users` | Yes | List all users (for dropdowns/search) |
+| `GET` | `/users` | Yes | List users (paginated). Query: `?limit=N&offset=N` (default limit 100). Returns `{ users, total }` |
 
 ### Projects
+All project routes require JWT auth. Routes that access a specific project enforce **authorization**: `GET /:id` requires membership (`isProjectMember`); `PATCH /:id/settings` requires ownership (`isProjectOwner`); `POST /:id/members` and `GET /:id/members` require membership. Returns 403 Forbidden if unauthorized.
+
 | Method | Path | Description |
 |---|---|---|
-| `POST` | `/projects` | Create project. Auto-creates root node + owner membership |
+| `POST` | `/projects` | Create project. Uses `safeParse` validation. Auto-creates root node + owner membership |
 | `GET` | `/projects` | List projects for current user |
-| `GET` | `/projects/:id` | Get project details |
-| `PATCH` | `/projects/:id/settings` | Update enforcement toggles (`requireDependentAck`, `preventPrematureStart`, `requireBlockerResolutionForDone`, `maxDependencyDepth`) |
-| `POST` | `/projects/:id/members` | Add user to project |
-| `GET` | `/projects/:id/members` | List project members |
+| `GET` | `/projects/:id` | Get project details (requires membership) |
+| `PATCH` | `/projects/:id/settings` | Update enforcement toggles (requires ownership) |
+| `POST` | `/projects/:id/members` | Add user to project (requires membership, validates project exists) |
+| `GET` | `/projects/:id/members` | List project members (requires membership) |
 
 ### Nodes
 | Method | Path | Description |
@@ -553,7 +559,7 @@ All endpoints are prefixed with `/api` and require JWT authentication unless not
 | `POST` | `/edges/:id/ack` | Acknowledge completion ("Got it") |
 | `POST` | `/edges/:id/reject` | Reject completion ("Still blocked") — increments version, logs impact event, re-notifies |
 | `PATCH` | `/edges/:id/blocker` | **Change blocker** — reassign edge to different node. Body: `{ newBlockerNodeId }` |
-| `GET` | `/edges/stale` | Get stale pending edges. Query: `?projectId=uuid` (optional) |
+| `GET` | `/edges/stale` | Get stale pending edges. Query: `?projectId=uuid` (optional, validated as UUID format) |
 | `GET` | `/nodes/:id/edges/outgoing` | Edges where node depends on others |
 | `GET` | `/nodes/:id/edges/incoming` | Edges where others depend on node |
 | `DELETE` | `/edges/:id` | Remove dependency edge |
@@ -561,8 +567,8 @@ All endpoints are prefixed with `/api` and require JWT authentication unless not
 ### Views (Computed Projections)
 | Method | Path | Description |
 |---|---|---|
-| `GET` | `/views/my-blockers` | My Blockers with root-blocker chains. Query: `?maxDepth=N` (optional) |
-| `GET` | `/views/waiting-on-me` | Waiting on Me with downstream counts. Query: `?maxDepth=N` (optional) |
+| `GET` | `/views/my-blockers` | My Blockers with root-blocker chains. Query: `?maxDepth=N` (optional, validated as finite non-negative integer) |
+| `GET` | `/views/waiting-on-me` | Waiting on Me with downstream counts. Query: `?maxDepth=N` (optional, validated as finite non-negative integer) |
 | `GET` | `/views/project-health/:projectId` | Full project tree with effective status |
 
 ### Notifications
@@ -570,7 +576,7 @@ All endpoints are prefixed with `/api` and require JWT authentication unless not
 |---|---|---|
 | `GET` | `/notifications/unread` | Unread notifications (max 50) |
 | `GET` | `/notifications` | Recent notifications (max 20) |
-| `PATCH` | `/notifications/:id/read` | Mark one notification as read |
+| `PATCH` | `/notifications/:id/read` | Mark one notification as read (returns 404 if not owned by user) |
 | `POST` | `/notifications/read-all` | Mark all notifications as read |
 
 ### Teams
@@ -637,6 +643,13 @@ Sidebar with three core views under "COORDINATION VIEWS":
 - 🟢 **Project Health** — "Full project view"
 
 Active view is highlighted. View switching is instant (client-side state).
+
+### Accessibility & UX
+- Login form uses semantic `<label>` elements with `htmlFor`/`id` pairing, `autoComplete` hints, and `aria-label`/`aria-describedby` attributes
+- Links have visible underline styling and `:focus-visible` outlines (`2px solid #3498db`) for keyboard navigation
+- Status color lookups include fallback values for defensive rendering
+- `useFetch` hook guards against race conditions (stale requests) and unmount-after-fetch memory leaks via `requestIdRef` tracking
+- API client handles 204 No Content and empty response bodies gracefully
 
 ### Notification Panel
 - Bell icon in top bar with unread count badge
@@ -719,6 +732,12 @@ The most interesting chain: **Integration Tests → API Implementation → Schem
 | **Append-only impact events** | Immutable audit trail with full before/after state |
 | **Edge state machine validation** | `validateEdgeTransition()` + DB CHECK constraint prevent illegal mode×status combinations |
 | **Partial indexes on active edges** | `WHERE status IN ('unresolved', 'ack_pending')` — CTE queries only scan live edges, not historical |
+| **Constant-time credential verification** | `bcrypt.compare()` runs against a dummy hash even for non-existent users, preventing timing-based user enumeration |
+| **JWT secret fail-fast in production** | Server throws on startup if `JWT_SECRET` env var is missing in production — only falls back to a default in dev/test |
+| **Custom error classes** | `ConflictError` (409) and `ForbiddenTransitionError` (422) in `server/src/utils/errors.ts` for typed error handling in routes |
+| **Sliding-window pool error handling** | Database pool errors use a 5-errors-in-60s threshold before triggering process exit, preventing single transient errors from crashing the server |
+| **Graceful shutdown hardening** | Server shutdown uses `Promise.allSettled` with a 5-second hard timeout (`setTimeout` + `unref()`) to prevent hanging on exit |
+| **Cross-project hierarchy validation** | `createNode()` validates that the parent node belongs to the same project, preventing cross-project hierarchy corruption |
 
 ### Database Indexes (Performance)
 Migrations 002 and 003 add targeted indexes for the most performance-critical queries:
@@ -729,7 +748,7 @@ Migrations 002 and 003 add targeted indexes for the most performance-critical qu
 | `idx_edges_to_active` | `to_node_id` | `status IN ('unresolved', 'ack_pending')` | Resolution queries, blocker chain CTE |
 | `idx_edges_from_mode_active` | `from_node_id, mode` | `status IN ('unresolved', 'ack_pending')` | "Any remaining active blockers?" check |
 | `idx_impact_events_node` | `node_id, created_at DESC` | — | Audit trail queries by node |
-| `idx_edges_fulfilled_pending` | `resolved_at` | `mode='pending' AND status='fulfilled' AND archived_at IS NULL` | Archive cron (fulfilled edge cleanup) |
+| `idx_edges_pending_mode_fulfilled_status` | `resolved_at` | `mode='pending' AND status='fulfilled' AND archived_at IS NULL` | Archive cron (fulfilled edge cleanup) |
 | `idx_impact_events_created_range` | `created_at, node_id` | — | Partition-ready covering index for audit queries |
 | `idx_failed_events_pending` | `next_retry_at` | `resolved_at IS NULL AND retry_count < max_retries` | Event bus retry sweep |
 
@@ -778,7 +797,7 @@ Before Phase 2 work begins, Nodex needs data on whether the product is deliverin
 |---|---|
 | `pctStalePendingEdges` | Hygiene indicator. If stale pending edges accumulate (> 30%), teams are creating planned dependencies but never acting on them. The graph becomes planning archaeology. |
 | `pctDiscrepancyNodes` | How many nodes say `in_progress` but have unresolved active blockers? High % = people ignoring the dependency signals. |
-| `avgDependencyDepth` | Average blocker chain length. If this creeps above 3–4, the project has deep transitive chains that may surprise teams. |
+| `avgDependencyDepth` | Average blocker chain length, computed via a recursive CTE that traverses transitive `active_blocker` chains. If this creeps above 3–4, the project has deep transitive chains that may surprise teams. |
 
 ### Operational Velocity
 | Metric | What It Tells You |

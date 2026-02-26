@@ -47,6 +47,8 @@ Server runs on `http://localhost:3001`, client on `http://localhost:5173`.
 - `charlie@dunnhumby.com` / `password123` (Data Engineering team)
 - `diana@dunnhumby.com` / `password123` (QA team)
 
+> **⚠️ Security Warning:** These demo accounts use weak, hard-coded passwords and must **never** be used in production or any non-local environment. The seed data should only be applied to local development databases. For real deployments, rotate all credentials immediately and use a proper secret management solution (e.g., Vault, AWS Secrets Manager, or environment-injected secrets). Remove or change these accounts before pushing to shared, staging, or production environments.
+
 ## Architecture
 
 ```

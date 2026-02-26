@@ -1,5 +1,6 @@
 import { query, transaction } from '../../db/index.js';
 import { eventBus } from '../../events/index.js';
+import { ConflictError, ForbiddenTransitionError } from '../../utils/errors.js';
 import type pg from 'pg';
 
 // ─── Types ──────────────────────────────────────────────────────
@@ -83,19 +84,24 @@ async function insertClosureEntries(client: pg.PoolClient, nodeId: string, paren
 
 /** Remove all closure entries for a node (used before re-parenting or deletion) */
 async function removeClosureEntries(client: pg.PoolClient, nodeId: string) {
-  // Remove all paths where this node is a descendant
+  // Remove paths from old ancestors into the node's subtree,
+  // but preserve internal subtree paths (descendant-to-descendant).
+  // 1. Remove external ancestor → subtree descendant paths
   await client.query(
     `DELETE FROM node_closure
-     WHERE descendant_id IN (
-       SELECT descendant_id FROM node_closure WHERE ancestor_id = $1
+     WHERE ancestor_id IN (
+       SELECT ancestor_id FROM node_closure WHERE descendant_id = $1 AND ancestor_id != $1
      )
-     AND ancestor_id IN (
-       SELECT ancestor_id FROM node_closure WHERE descendant_id = $1
-       AND ancestor_id != $1
+     AND descendant_id IN (
+       SELECT descendant_id FROM node_closure WHERE ancestor_id = $1
      )`,
     [nodeId]
   );
-  // Also remove self-entry for the node and its subtree self-entries are handled by cascade
+  // 2. Explicitly remove the self-entry for the node
+  await client.query(
+    'DELETE FROM node_closure WHERE ancestor_id = $1 AND descendant_id = $1',
+    [nodeId]
+  );
 }
 
 // ─── CRUD ───────────────────────────────────────────────────────
@@ -111,8 +117,8 @@ export interface CreateNodeInput {
   teamId?: string;
 }
 
-export async function createNode(input: CreateNodeInput): Promise<WorkNode> {
-  return transaction(async (client) => {
+export async function createNode(input: CreateNodeInput, existingClient?: pg.PoolClient): Promise<WorkNode> {
+  const execute = async (client: pg.PoolClient) => {
     // Validate hierarchy depth
     if (input.parentId) {
       const { rows: parentRows } = await client.query<NodeRow>(
@@ -128,6 +134,10 @@ export async function createNode(input: CreateNodeInput): Promise<WorkNode> {
       }
       if (input.nodeType === 'task' && parent.node_type !== 'stream') {
         throw new Error('Tasks must be direct children of streams');
+      }
+      // Validate parent belongs to the same project
+      if (parent.project_id !== input.projectId) {
+        throw new Error('Parent node belongs to a different project');
       }
     } else if (input.nodeType !== 'project_root') {
       throw new Error('Only project_root nodes can have no parent');
@@ -155,7 +165,12 @@ export async function createNode(input: CreateNodeInput): Promise<WorkNode> {
     await insertClosureEntries(client, node.id, node.parent_id);
 
     return toWorkNode(node);
-  });
+  };
+
+  if (existingClient) {
+    return execute(existingClient);
+  }
+  return transaction(execute);
 }
 
 export async function getNode(id: string): Promise<WorkNode | null> {
@@ -303,12 +318,10 @@ export async function changeNodeStatus(
 
     // Optimistic concurrency: reject if version doesn't match
     if (expectedVersion !== undefined && node.version !== expectedVersion) {
-      const err = new Error(
+      throw new ConflictError(
         `Version conflict: expected ${expectedVersion}, found ${node.version}. ` +
         `The node was modified by another request. Please refresh and retry.`
       );
-      (err as any).statusCode = 409;
-      throw err;
     }
 
     if (node.status === newStatus) return toWorkNode(node);
@@ -326,13 +339,13 @@ export async function changeNodeStatus(
       if (projectRows.length > 0 && projectRows[0].require_blocker_resolution_for_done) {
         const { rows: unresolvedBlockers } = await client.query<{ count: string }>(
           `SELECT COUNT(*) AS count FROM dependency_edges
-           WHERE from_node_id = $1
+           WHERE to_node_id = $1
              AND mode = 'active_blocker'
              AND status IN ('unresolved', 'ack_pending')`,
           [id]
         );
         if (parseInt(unresolvedBlockers[0].count, 10) > 0) {
-          throw new Error(
+          throw new ForbiddenTransitionError(
             'Cannot mark node as done: project requires all active blockers to be resolved first. ' +
             'Resolve or remove the blocking dependencies before completing this node.'
           );

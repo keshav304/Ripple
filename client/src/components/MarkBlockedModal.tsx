@@ -76,7 +76,7 @@ export function MarkBlockedModal({ nodeId, nodeTitle, projectId, onClose, onBloc
     setError(null);
 
     try {
-      await edgesApi.markBlocked(nodeId, selectedId);
+      await edgesApi.markBlocked(nodeId, selectedId, context || undefined);
       onBlocked();
     } catch (err: any) {
       setError(err.message || 'Failed to mark as blocked');

@@ -20,14 +20,22 @@ ALTER TABLE projects
 
 -- ─── 3. dependency_edges: add updated_at (changeBlocker already references it) ──
 ALTER TABLE dependency_edges
-  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+  ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ;
+
+-- Backfill existing rows with created_at to preserve historical times
+UPDATE dependency_edges SET updated_at = created_at WHERE updated_at IS NULL;
+
+-- Now make the column NOT NULL with a default for future rows
+ALTER TABLE dependency_edges
+  ALTER COLUMN updated_at SET NOT NULL,
+  ALTER COLUMN updated_at SET DEFAULT now();
 
 -- ─── 4. dependency_edges: add archived_at for edge lifecycle ────
 ALTER TABLE dependency_edges
   ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ;
 
 -- Index for archive cron query (fulfilled edges older than N days)
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_edges_fulfilled_pending
+CREATE INDEX IF NOT EXISTS idx_edges_pending_mode_fulfilled_status
   ON dependency_edges (resolved_at)
   WHERE mode = 'pending' AND status = 'fulfilled' AND archived_at IS NULL;
 
@@ -66,6 +74,6 @@ CREATE INDEX IF NOT EXISTS idx_failed_events_pending
 --     FOR VALUES FROM ('2025-01-01') TO ('2025-02-01');
 --
 -- For now, we add a covering index to improve audit log query performance:
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_impact_events_created_range
+CREATE INDEX IF NOT EXISTS idx_impact_events_created_range
   ON impact_events (created_at, node_id);
 

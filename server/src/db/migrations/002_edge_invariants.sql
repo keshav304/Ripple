@@ -8,17 +8,17 @@
 -- Full index scans on the plain btree are wasteful once the table
 -- accumulates fulfilled/acknowledged history rows.
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_edges_from_active
+CREATE INDEX IF NOT EXISTS idx_edges_from_active
   ON dependency_edges (from_node_id)
   WHERE status IN ('unresolved', 'ack_pending');
 
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_edges_to_active
+CREATE INDEX IF NOT EXISTS idx_edges_to_active
   ON dependency_edges (to_node_id)
   WHERE status IN ('unresolved', 'ack_pending');
 
 -- Composite index for the "any remaining active blockers?" query
 -- used in autoUnblockNodes: from_node_id + mode + status
-CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_edges_from_mode_active
+CREATE INDEX IF NOT EXISTS idx_edges_from_mode_active
   ON dependency_edges (from_node_id, mode)
   WHERE status IN ('unresolved', 'ack_pending');
 

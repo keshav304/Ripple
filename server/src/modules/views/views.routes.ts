@@ -5,15 +5,29 @@ export async function viewRoutes(app: FastifyInstance) {
   app.addHook('onRequest', app.authenticate);
 
   // "What am I waiting on?" — transitive root-blocker chain
-  app.get('/api/views/my-blockers', async (request: FastifyRequest<{ Querystring: { maxDepth?: string } }>) => {
-    const maxDepth = (request.query as any).maxDepth ? parseInt((request.query as any).maxDepth, 10) : undefined;
+  app.get('/api/views/my-blockers', async (request: FastifyRequest<{ Querystring: { maxDepth?: string } }>, reply) => {
+    let maxDepth: number | undefined;
+    if (request.query.maxDepth !== undefined) {
+      const parsed = parseInt(request.query.maxDepth, 10);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        return reply.status(400).send({ error: 'maxDepth must be a non-negative integer' });
+      }
+      maxDepth = parsed;
+    }
     const blockers = await getMyBlockers(request.user.id, maxDepth);
     return { blockers, count: blockers.length };
   });
 
   // "Who is blocked on my work?" — with downstream impact count
-  app.get('/api/views/waiting-on-me', async (request: FastifyRequest<{ Querystring: { maxDepth?: string } }>) => {
-    const maxDepth = (request.query as any).maxDepth ? parseInt((request.query as any).maxDepth, 10) : undefined;
+  app.get('/api/views/waiting-on-me', async (request: FastifyRequest<{ Querystring: { maxDepth?: string } }>, reply) => {
+    let maxDepth: number | undefined;
+    if (request.query.maxDepth !== undefined) {
+      const parsed = parseInt(request.query.maxDepth, 10);
+      if (!Number.isFinite(parsed) || parsed < 0) {
+        return reply.status(400).send({ error: 'maxDepth must be a non-negative integer' });
+      }
+      maxDepth = parsed;
+    }
     const waiting = await getWaitingOnMe(request.user.id, maxDepth);
     return { waiting, count: waiting.length };
   });

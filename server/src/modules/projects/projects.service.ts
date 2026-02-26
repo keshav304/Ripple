@@ -75,14 +75,14 @@ export async function createProject(input: CreateProjectInput): Promise<{ projec
       [project.id, input.ownerId, 'admin']
     );
 
-    // Create root node for the project
+    // Create root node for the project (using same transaction client)
     const rootNode = await createNode({
       title: input.name,
       context: input.context,
       nodeType: 'project_root',
       projectId: project.id,
       ownerId: input.ownerId,
-    });
+    }, client);
 
     return { project: toProject(project), rootNodeId: rootNode.id };
   });
@@ -160,4 +160,20 @@ export async function getProjectMembers(projectId: string): Promise<{ userId: st
     [projectId]
   );
   return rows.map(r => ({ userId: r.user_id, role: r.role }));
+}
+
+export async function isProjectMember(projectId: string, userId: string): Promise<boolean> {
+  const { rows } = await query<{ user_id: string }>(
+    'SELECT user_id FROM project_members WHERE project_id = $1 AND user_id = $2',
+    [projectId, userId]
+  );
+  return rows.length > 0;
+}
+
+export async function isProjectOwner(projectId: string, userId: string): Promise<boolean> {
+  const { rows } = await query<{ owner_id: string }>(
+    'SELECT owner_id FROM projects WHERE id = $1 AND owner_id = $2',
+    [projectId, userId]
+  );
+  return rows.length > 0;
 }

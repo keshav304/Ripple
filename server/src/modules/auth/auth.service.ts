@@ -47,6 +47,9 @@ export async function createUser(
   return toSafeUser(rows[0]);
 }
 
+// Precomputed dummy hash for constant-time comparison when user not found
+const DUMMY_HASH = '$2a$10$abcdefghijklmnopqrstuuABCDEFGHIJKLMNOPQRSTUVWXYZ012345';
+
 export async function verifyCredentials(
   email: string,
   password: string
@@ -55,12 +58,10 @@ export async function verifyCredentials(
     'SELECT * FROM users WHERE email = $1',
     [email]
   );
-  if (rows.length === 0) return null;
-
-  const user = rows[0];
-  const valid = await bcrypt.compare(password, user.password);
-  if (!valid) return null;
-
+  const user = rows[0] || null;
+  const passwordToCompare = user ? user.password : DUMMY_HASH;
+  const valid = await bcrypt.compare(password, passwordToCompare);
+  if (!user || !valid) return null;
   return toSafeUser(user);
 }
 
@@ -81,9 +82,18 @@ export async function getUsersByTeam(teamId: string): Promise<SafeUser[]> {
   return rows.map(toSafeUser);
 }
 
-export async function listUsers(): Promise<SafeUser[]> {
-  const { rows } = await query<UserRow>(
-    'SELECT * FROM users ORDER BY name'
-  );
-  return rows.map(toSafeUser);
+export async function listUsers(limit: number = 50, offset: number = 0): Promise<{ users: SafeUser[]; total: number }> {
+  const cappedLimit = Math.min(Math.max(1, limit), 100);
+  const safeOffset = Math.max(0, offset);
+  const [{ rows }, countResult] = await Promise.all([
+    query<UserRow>(
+      'SELECT * FROM users ORDER BY name LIMIT $1 OFFSET $2',
+      [cappedLimit, safeOffset]
+    ),
+    query<{ count: string }>('SELECT count(*) FROM users'),
+  ]);
+  return {
+    users: rows.map(toSafeUser),
+    total: parseInt(countResult.rows[0].count, 10),
+  };
 }

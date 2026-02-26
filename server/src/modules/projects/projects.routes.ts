@@ -7,6 +7,8 @@ import {
   updateProjectSettings,
   addProjectMember,
   getProjectMembers,
+  isProjectMember,
+  isProjectOwner,
 } from './projects.service.js';
 
 const createProjectSchema = z.object({
@@ -36,9 +38,12 @@ export async function projectRoutes(app: FastifyInstance) {
 
   // Create project
   app.post('/api/projects', async (request: FastifyRequest, reply: FastifyReply) => {
-    const body = createProjectSchema.parse(request.body);
+    const validation = createProjectSchema.safeParse(request.body);
+    if (!validation.success) {
+      return reply.status(400).send({ error: 'Validation error', details: validation.error.issues });
+    }
     const result = await createProject({
-      ...body,
+      ...validation.data,
       ownerId: request.user.id,
     });
     return reply.status(201).send(result);
@@ -52,6 +57,9 @@ export async function projectRoutes(app: FastifyInstance) {
 
   // Get single project
   app.get('/api/projects/:id', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    if (!(await isProjectMember(request.params.id, request.user.id))) {
+      return reply.status(403).send({ error: 'Forbidden' });
+    }
     const project = await getProject(request.params.id);
     if (!project) return reply.status(404).send({ error: 'Project not found' });
     return { project };
@@ -59,6 +67,9 @@ export async function projectRoutes(app: FastifyInstance) {
 
   // Update project enforcement settings
   app.patch('/api/projects/:id/settings', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    if (!(await isProjectOwner(request.params.id, request.user.id))) {
+      return reply.status(403).send({ error: 'Forbidden' });
+    }
     const body = updateSettingsSchema.parse(request.body);
     const project = await updateProjectSettings(request.params.id, body);
     if (!project) return reply.status(404).send({ error: 'Project not found' });
@@ -67,13 +78,21 @@ export async function projectRoutes(app: FastifyInstance) {
 
   // Add member to project
   app.post('/api/projects/:id/members', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    if (!(await isProjectOwner(request.params.id, request.user.id))) {
+      return reply.status(403).send({ error: 'Forbidden' });
+    }
     const body = addMemberSchema.parse(request.body);
+    const project = await getProject(request.params.id);
+    if (!project) return reply.status(404).send({ error: 'Project not found' });
     await addProjectMember(request.params.id, body.userId, body.role);
     return reply.status(201).send({ success: true });
   });
 
   // List project members
-  app.get('/api/projects/:id/members', async (request: FastifyRequest<{ Params: { id: string } }>) => {
+  app.get('/api/projects/:id/members', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    if (!(await isProjectMember(request.params.id, request.user.id))) {
+      return reply.status(403).send({ error: 'Forbidden' });
+    }
     const members = await getProjectMembers(request.params.id);
     return { members };
   });

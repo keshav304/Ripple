@@ -28,12 +28,12 @@ async function main() {
   await app.register(authPlugin);
 
   // ─── Error handling ──────────────────────────────────────────
-  app.setErrorHandler((error: Error, request, reply) => {
+  app.setErrorHandler((error: any, request, reply) => {
     // Zod validation errors
     if (error.name === 'ZodError') {
       return reply.status(400).send({
         error: 'Validation error',
-        details: JSON.parse(error.message),
+        details: error.issues || error.errors || [],
       });
     }
 
@@ -122,12 +122,24 @@ async function main() {
   // ─── Graceful Shutdown ───────────────────────────────────────
   const shutdown = async () => {
     console.log('\nShutting down...');
-    digestJob.stop();
-    archiveJob.stop();
-    eventBus.stopRetrySweep();
-    await app.close();
-    await closePool();
-    process.exit(0);
+
+    // Hard timeout to guarantee exit if cleanup stalls
+    const forceExitTimer = setTimeout(() => {
+      console.error('Shutdown timed out after 5s, forcing exit.');
+      process.exit(1);
+    }, 5000);
+    forceExitTimer.unref();
+
+    try {
+      digestJob.stop();
+      archiveJob.stop();
+      eventBus.stopRetrySweep();
+      await Promise.allSettled([app.close(), closePool()]);
+      process.exit(0);
+    } catch (err) {
+      console.error('Error during shutdown:', err);
+      process.exit(1);
+    }
   };
 
   process.on('SIGINT', shutdown);

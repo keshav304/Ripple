@@ -105,8 +105,14 @@ export async function edgeRoutes(app: FastifyInstance) {
   });
 
   // Get stale edges (pending edges that may no longer be relevant)
-  app.get('/api/edges/stale', async (request: FastifyRequest<{ Querystring: { projectId?: string } }>) => {
-    const projectId = (request.query as any).projectId;
+  app.get('/api/edges/stale', async (request: FastifyRequest<{ Querystring: { projectId?: string } }>, reply: FastifyReply) => {
+    const projectId = request.query.projectId;
+    if (projectId !== undefined) {
+      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!uuidRegex.test(projectId)) {
+        return reply.status(400).send({ error: 'Invalid projectId: must be a valid UUID' });
+      }
+    }
     const edges = await findStaleEdges(projectId);
     return { edges };
   });

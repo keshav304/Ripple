@@ -119,15 +119,25 @@ export async function getPlatformMetrics(): Promise<PlatformMetrics> {
        FROM nodes`
     ),
 
-    // Average dependency depth (simplified: avg of max chain length per blocked node)
+    // Average dependency depth (transitive max chain length per blocked start node)
     query<{ avg_depth: string }>(
-      `WITH blocked_depths AS (
-         SELECT from_node_id, count(*) AS chain_len
+      `WITH RECURSIVE blocked_depths AS (
+         SELECT from_node_id AS start_node, to_node_id, 1 AS depth
          FROM dependency_edges
          WHERE mode = 'active_blocker' AND status = 'unresolved'
-         GROUP BY from_node_id
+         UNION ALL
+         SELECT bd.start_node, de.to_node_id, bd.depth + 1
+         FROM blocked_depths bd
+         JOIN dependency_edges de ON de.from_node_id = bd.to_node_id
+         WHERE de.mode = 'active_blocker' AND de.status = 'unresolved'
+           AND bd.depth < 50
+       ),
+       max_depths AS (
+         SELECT start_node, max(depth) AS max_depth
+         FROM blocked_depths
+         GROUP BY start_node
        )
-       SELECT COALESCE(avg(chain_len), 0) AS avg_depth FROM blocked_depths`
+       SELECT COALESCE(avg(max_depth), 0) AS avg_depth FROM max_depths`
     ),
 
     // Avg time in blocked status (from impact_events: status_changed→blocked to status_changed→not-blocked)
@@ -139,7 +149,7 @@ export async function getPlatformMetrics(): Promise<PlatformMetrics> {
        FROM nodes n
        JOIN impact_events ie ON ie.node_id = n.id
        WHERE ie.event_type = 'status_changed'
-         AND ie.new_value::text LIKE '%blocked%'
+         AND ie.new_value::text = '{"status":"blocked"}'
          AND n.status != 'blocked'
          AND n.status_changed_at > ie.created_at`
     ),

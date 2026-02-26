@@ -61,7 +61,7 @@ export function Layout({ children, activeView, onViewChange }: LayoutProps) {
             {navItems.find(n => n.key === activeView)?.label || 'Nodex'}
           </h2>
           <button
-            onClick={() => { setShowNotifs(!showNotifs); refetchNotifs(); }}
+            onClick={() => { setShowNotifs(prev => { const next = !prev; if (next) refetchNotifs(); return next; }); }}
             style={styles.notifBtn}
           >
             🔔 {unreadCount > 0 && <span style={styles.badge}>{unreadCount}</span>}
@@ -75,7 +75,7 @@ export function Layout({ children, activeView, onViewChange }: LayoutProps) {
               <strong>Notifications</strong>
               {unreadCount > 0 && (
                 <button
-                  onClick={async () => { await notifApi.markAllRead(); refetchNotifs(); }}
+                  onClick={async () => { try { await notifApi.markAllRead(); refetchNotifs(); } catch (err: any) { alert(err.message || 'Failed to mark notifications as read'); } }}
                   style={styles.markAllBtn}
                 >
                   Mark all read
@@ -119,7 +119,7 @@ const styles: Record<string, React.CSSProperties> = {
   userName: { fontWeight: 600, fontSize: 14 },
   userEmail: { fontSize: 12, color: 'rgba(255,255,255,0.5)', marginTop: 2 },
   logoutBtn: { marginTop: 8, padding: '4px 12px', background: 'rgba(255,255,255,0.1)', color: '#fff', border: 'none', borderRadius: 4, cursor: 'pointer', fontSize: 12 },
-  main: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+  main: { flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', position: 'relative' },
   topBar: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '16px 32px', background: '#fff', borderBottom: '1px solid #e5e7eb' },
   viewTitle: { fontSize: 18, fontWeight: 600, color: '#1a1a2e' },
   notifBtn: { position: 'relative', background: 'none', border: '1px solid #e5e7eb', borderRadius: 8, padding: '6px 12px', cursor: 'pointer', fontSize: 16 },

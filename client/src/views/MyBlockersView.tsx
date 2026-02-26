@@ -45,7 +45,7 @@ export function MyBlockersView() {
         <div key={`${entry.blockedNodeId}-${entry.edgeId}`} style={styles.card}>
           {/* The blocked node (yours) */}
           <div style={styles.blockedRow}>
-            <span style={{ ...styles.statusDot, background: STATUS_COLORS[entry.blockedNodeStatus] }} />
+            <span style={{ ...styles.statusDot, background: STATUS_COLORS[entry.blockedNodeStatus] || '#999' }} />
             <span style={styles.nodeTitle}>{entry.blockedNodeTitle}</span>
             <span style={styles.projectBadge}>{entry.projectName}</span>
           </div>
@@ -60,7 +60,7 @@ export function MyBlockersView() {
               }}>
                 {MODE_LABELS[entry.edgeMode]?.label || entry.edgeMode}
               </span>
-              <span style={{ ...styles.statusDot, background: STATUS_COLORS[entry.directBlockerStatus] }} />
+              <span style={{ ...styles.statusDot, background: STATUS_COLORS[entry.directBlockerStatus] || '#999' }} />
               <span style={styles.blockerTitle}>{entry.directBlockerTitle}</span>
               <span style={styles.ownerLabel}>→ {entry.directBlockerOwner}</span>
             </div>
@@ -72,7 +72,7 @@ export function MyBlockersView() {
                 {entry.rootBlockerChain.map((item, i) => (
                   <div key={item.nodeId} style={{ ...styles.chainItem, paddingLeft: 20 + item.depth * 16 }}>
                     <span style={styles.chainArrow}>↳</span>
-                    <span style={{ ...styles.statusDot, background: STATUS_COLORS[item.nodeStatus] }} />
+                    <span style={{ ...styles.statusDot, background: STATUS_COLORS[item.nodeStatus] || '#999' }} />
                     <span style={styles.chainNodeTitle}>{item.nodeTitle}</span>
                     <span style={styles.chainOwner}>{item.ownerName}</span>
                     {item.teamName && <span style={styles.chainTeam}>({item.teamName})</span>}

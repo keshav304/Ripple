@@ -84,8 +84,12 @@ export async function getRecentNotifications(userId: string, limit: number = 20)
   return rows.map(toNotification);
 }
 
-export async function markNotificationRead(id: string): Promise<void> {
-  await query('UPDATE notifications SET read = true WHERE id = $1', [id]);
+export async function markNotificationRead(id: string, userId: string): Promise<boolean> {
+  const { rowCount } = await query(
+    'UPDATE notifications SET read = true WHERE id = $1 AND user_id = $2',
+    [id, userId]
+  );
+  return (rowCount ?? 0) > 0;
 }
 
 export async function markAllRead(userId: string): Promise<void> {
@@ -97,23 +101,30 @@ export async function markAllRead(userId: string): Promise<void> {
 export function registerNotificationHandlers() {
   // When a dependency is resolved (node completed), notify the dependent owner
   eventBus.on('dependency.resolved', async (event) => {
-    const { rows } = await query<{ owner_id: string; title: string }>(
-      `SELECT n.owner_id, bn.title
-       FROM nodes n
-       JOIN nodes bn ON bn.id = $2
-       WHERE n.id = $1`,
-      [event.fromNodeId, event.toNodeId]
-    );
-    if (rows.length === 0) return;
+    try {
+      const { rows } = await query<{ owner_id: string; title: string }>(
+        `SELECT n.owner_id, bn.title
+         FROM nodes n
+         JOIN nodes bn ON bn.id = $2
+         WHERE n.id = $1`,
+        [event.fromNodeId, event.toNodeId]
+      );
+      if (rows.length === 0) return;
 
-    await createNotification(
-      rows[0].owner_id,
-      'dependency_resolved',
-      `✅ "${rows[0].title}" is done — your task can proceed`,
-      undefined,
-      event.fromNodeId,
-      event.edgeId
-    );
+      await createNotification(
+        rows[0].owner_id,
+        'dependency_resolved',
+        `✅ "${rows[0].title}" is done — your task can proceed`,
+        undefined,
+        event.fromNodeId,
+        event.edgeId
+      );
+    } catch (err) {
+      console.error(
+        `[notifyDependencyResolved] Failed for toNodeId=${event.toNodeId}, fromNodeId=${event.fromNodeId}:`,
+        err
+      );
+    }
   }, 'notifyDependencyResolved');
 
   // When acknowledgment is required
@@ -217,7 +228,7 @@ export async function generateDailyDigest(userId: string): Promise<Notification 
     body += `Your blockers:\n${topBlockers}\n`;
   }
   if (myStaleNodes.length > 0) {
-    const topStale = myStaleNodes.slice(0, 3).map(n => `  • "${n.title}" (in-progress since ${n.statusChangedAt.toLocaleDateString()})`).join('\n');
+    const topStale = myStaleNodes.slice(0, 3).map(n => `  • "${n.title}" (in-progress since ${n.statusChangedAt.toISOString().split('T')[0]})`).join('\n');
     body += `Stale items:\n${topStale}`;
   }
 
@@ -242,8 +253,12 @@ export async function runDailyDigestCron(): Promise<void> {
   let generated = 0;
 
   for (const user of users) {
-    const digest = await generateDailyDigest(user.id);
-    if (digest) generated++;
+    try {
+      const digest = await generateDailyDigest(user.id);
+      if (digest) generated++;
+    } catch (err) {
+      console.error(`[Digest] Failed to generate digest for user ${user.id}:`, err);
+    }
   }
 
   console.log(`[Digest] Generated ${generated} digests for ${users.length} users`);

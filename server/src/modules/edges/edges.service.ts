@@ -260,6 +260,13 @@ export async function markBlockedBy(
       edge = rows[0];
     }
 
+    // Read and lock current status for accurate audit
+    const { rows: statusRows } = await client.query<{ status: string }>(
+      'SELECT status FROM nodes WHERE id = $1 FOR UPDATE',
+      [fromNodeId]
+    );
+    const oldStatus = statusRows[0]?.status || 'in_progress';
+
     // Update the blocked node's status to 'blocked'
     const { rows: nodeRows } = await client.query(
       `UPDATE nodes 
@@ -275,8 +282,8 @@ export async function markBlockedBy(
       // Log impact event for the status change
       await client.query(
         `INSERT INTO impact_events (node_id, node_version, event_type, old_value, new_value, actor_id)
-         VALUES ($1, $2, 'status_changed', '{"status":"in_progress"}', '{"status":"blocked"}', $3)`,
-        [fromNodeId, nodeRows[0].version, actorId]
+         VALUES ($1, $2, 'status_changed', $3, '{"status":"blocked"}', $4)`,
+        [fromNodeId, nodeRows[0].version, JSON.stringify({ status: oldStatus }), actorId]
       );
     }
 

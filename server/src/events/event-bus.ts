@@ -15,6 +15,7 @@
  */
 
 import { query } from '../db/index.js';
+import { randomUUID } from 'node:crypto';
 
 export interface NodeStatusChangedEvent {
   type: 'node.status_changed';
@@ -102,6 +103,7 @@ type Handler<T extends EventType> = (event: EventOfType<T>) => Promise<void>;
 // ─── Failed Event (in-memory dead letter entry) ─────────────────
 
 interface FailedEventEntry {
+  id: string;
   event: DomainEvent;
   handlerName: string;
   error: string;
@@ -117,6 +119,7 @@ class EventBus {
   private retryIntervalMs = 60_000; // 1 minute between retries
   private maxRetries = 3;
   private retryTimer: ReturnType<typeof setInterval> | null = null;
+  private retryInFlight = false;
 
   /** Subscribe to a specific event type */
   on<T extends EventType>(type: T, handler: Handler<T>, handlerName?: string): void {
@@ -136,7 +139,9 @@ class EventBus {
         console.error(`[EventBus] Handler "${handler.name}" failed for ${event.type}:`, err);
 
         // Add to dead letter queue
+        const dlId = randomUUID();
         const dlEntry: FailedEventEntry = {
+          id: dlId,
           event,
           handlerName: handler.name,
           error: errorMessage,
@@ -159,9 +164,10 @@ class EventBus {
   /** Persist a failed event to the failed_events table */
   private async persistFailedEvent(entry: FailedEventEntry): Promise<void> {
     await query(
-      `INSERT INTO failed_events (event_type, payload, error_message, retry_count, max_retries, next_retry_at)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
+      `INSERT INTO failed_events (id, event_type, payload, error_message, retry_count, max_retries, next_retry_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [
+        entry.id,
         entry.event.type,
         JSON.stringify(entry.event),
         entry.error,
@@ -189,61 +195,73 @@ class EventBus {
 
   /** Retry failed events from the in-memory dead letter queue */
   private async retryFailedEvents(): Promise<void> {
-    const now = new Date();
-    const ready = this.deadLetterQueue.filter(
-      e => e.retryCount < e.maxRetries && e.nextRetryAt <= now
-    );
+    if (this.retryInFlight) return;
+    this.retryInFlight = true;
 
-    if (ready.length === 0) return;
+    try {
+      const now = new Date();
+      const ready = this.deadLetterQueue.filter(
+        e => e.retryCount < e.maxRetries && e.nextRetryAt <= now
+      );
 
-    console.log(`[EventBus] Retrying ${ready.length} failed event(s)...`);
+      if (ready.length === 0) return;
 
-    for (const entry of ready) {
-      const handlers = this.handlers.get(entry.event.type) || [];
-      const handler = handlers.find(h => h.name === entry.handlerName);
+      console.log(`[EventBus] Retrying ${ready.length} failed event(s)...`);
 
-      if (!handler) {
-        // Handler no longer registered — remove from queue
-        this.deadLetterQueue = this.deadLetterQueue.filter(e => e !== entry);
-        continue;
-      }
+      const toRemove = new Set<FailedEventEntry>();
 
-      entry.retryCount++;
+      for (const entry of ready) {
+        const handlers = this.handlers.get(entry.event.type) || [];
+        const handler = handlers.find(h => h.name === entry.handlerName);
 
-      try {
-        await handler.fn(entry.event);
-        // Success — remove from queue and mark resolved in DB
-        this.deadLetterQueue = this.deadLetterQueue.filter(e => e !== entry);
-        await query(
-          `UPDATE failed_events SET resolved_at = now()
-           WHERE event_type = $1 AND payload = $2 AND resolved_at IS NULL`,
-          [entry.event.type, JSON.stringify(entry.event)]
-        ).catch(() => { /* best effort */ });
-        console.log(`[EventBus] Retry succeeded for "${entry.handlerName}" (${entry.event.type})`);
-      } catch (err) {
-        const errorMessage = err instanceof Error ? err.message : String(err);
-        entry.error = errorMessage;
-        entry.nextRetryAt = new Date(
-          Date.now() + this.retryIntervalMs * Math.pow(2, entry.retryCount) // exponential backoff
-        );
-        console.error(
-          `[EventBus] Retry ${entry.retryCount}/${entry.maxRetries} failed for "${entry.handlerName}":`,
-          errorMessage
-        );
+        if (!handler) {
+          // Handler no longer registered — remove from queue
+          toRemove.add(entry);
+          continue;
+        }
 
-        if (entry.retryCount >= entry.maxRetries) {
-          console.error(
-            `[EventBus] ABANDONED: "${entry.handlerName}" for ${entry.event.type} after ${entry.maxRetries} retries`
-          );
-          // Keep in DB for forensics — mark retry_count = max_retries
+        entry.retryCount++;
+
+        try {
+          await handler.fn(entry.event);
+          // Success — remove from queue and mark resolved in DB
+          toRemove.add(entry);
           await query(
-            `UPDATE failed_events SET retry_count = $1, error_message = $2
-             WHERE event_type = $3 AND payload = $4 AND resolved_at IS NULL`,
-            [entry.retryCount, errorMessage, entry.event.type, JSON.stringify(entry.event)]
+            `UPDATE failed_events SET resolved_at = now()
+             WHERE id = $1 AND resolved_at IS NULL`,
+            [entry.id]
           ).catch(() => { /* best effort */ });
-          this.deadLetterQueue = this.deadLetterQueue.filter(e => e !== entry);
+          console.log(`[EventBus] Retry succeeded for "${entry.handlerName}" (${entry.event.type})`);
+        } catch (err) {
+          const errorMessage = err instanceof Error ? err.message : String(err);
+          entry.error = errorMessage;
+          entry.nextRetryAt = new Date(
+            Date.now() + this.retryIntervalMs * Math.pow(2, entry.retryCount) // exponential backoff
+          );
+          console.error(
+            `[EventBus] Retry ${entry.retryCount}/${entry.maxRetries} failed for "${entry.handlerName}":`,
+            errorMessage
+          );
+
+          if (entry.retryCount >= entry.maxRetries) {
+            console.error(
+              `[EventBus] ABANDONED: "${entry.handlerName}" for ${entry.event.type} after ${entry.maxRetries} retries`
+            );
+            // Keep in DB for forensics — mark retry_count = max_retries
+            await query(
+              `UPDATE failed_events SET retry_count = $1, error_message = $2
+               WHERE id = $3 AND resolved_at IS NULL`,
+              [entry.retryCount, errorMessage, entry.id]
+            ).catch(() => { /* best effort */ });
+            toRemove.add(entry);
+          }
         }
       }
+
+      // Single filter pass to remove processed entries
+      this.deadLetterQueue = this.deadLetterQueue.filter(e => !toRemove.has(e));
+    } finally {
+      this.retryInFlight = false;
     }
   }
 
@@ -261,6 +279,11 @@ class EventBus {
   clear(): void {
     this.handlers.clear();
     this.deadLetterQueue = [];
+    if (this.retryTimer) {
+      clearInterval(this.retryTimer);
+      this.retryTimer = null;
+    }
+    this.retryInFlight = false;
   }
 }
 

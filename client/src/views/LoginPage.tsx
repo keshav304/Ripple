@@ -3,8 +3,8 @@ import { useAuth } from '../hooks/useAuth';
 
 export function LoginPage() {
   const { login } = useAuth();
-  const [email, setEmail] = useState('alice@example.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -27,23 +27,33 @@ export function LoginPage() {
         <h1 style={styles.logo}>◈ Nodex</h1>
         <p style={styles.tagline}>Dependency Intelligence Platform</p>
         <form onSubmit={handleSubmit} style={styles.form}>
+          <label htmlFor="login-email" style={{ fontSize: 13, fontWeight: 500, color: '#555' }}>Email</label>
           <input
+            id="login-email"
             type="email"
             placeholder="Email"
             value={email}
             onChange={e => setEmail(e.target.value)}
             style={styles.input}
             required
+            autoComplete="email"
+            aria-label="Email address"
+            aria-describedby="login-error"
           />
+          <label htmlFor="login-password" style={{ fontSize: 13, fontWeight: 500, color: '#555' }}>Password</label>
           <input
+            id="login-password"
             type="password"
             placeholder="Password"
             value={password}
             onChange={e => setPassword(e.target.value)}
             style={styles.input}
             required
+            autoComplete="current-password"
+            aria-label="Password"
+            aria-describedby="login-error"
           />
-          {error && <p style={styles.error}>{error}</p>}
+          {error && <p id="login-error" style={styles.error}>{error}</p>}
           <button type="submit" style={styles.button} disabled={loading}>
             {loading ? 'Signing in...' : 'Sign In'}
           </button>

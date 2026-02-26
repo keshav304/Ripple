@@ -10,7 +10,14 @@ import { resolveEdgesForCompletedNode } from './edges.service.js';
 export function registerEdgeEventHandlers() {
   eventBus.on('node.status_changed', async (event) => {
     if (event.newStatus === 'done') {
-      await resolveEdgesForCompletedNode(event.nodeId, event.actorId);
+      try {
+        await resolveEdgesForCompletedNode(event.nodeId, event.actorId);
+      } catch (err) {
+        console.error(
+          `[EdgeHandler] resolveEdgesForCompletedNode failed for nodeId=${event.nodeId}, actorId=${event.actorId}:`,
+          err
+        );
+      }
     }
   }, 'resolveEdgesOnDone');
 }

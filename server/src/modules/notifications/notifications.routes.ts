@@ -22,8 +22,9 @@ export async function notificationRoutes(app: FastifyInstance) {
   });
 
   // Mark one notification as read
-  app.patch('/api/notifications/:id/read', async (request: FastifyRequest<{ Params: { id: string } }>) => {
-    await markNotificationRead(request.params.id);
+  app.patch('/api/notifications/:id/read', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    const updated = await markNotificationRead(request.params.id, request.user.id);
+    if (!updated) return reply.status(404).send({ error: 'Notification not found or not owned by you' });
     return { success: true };
   });
 

@@ -50,9 +50,12 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   // List all users (for assignment dropdowns)
-  app.get('/api/users', {
+  app.get<{ Querystring: { limit?: string; offset?: string } }>('/api/users', {
     onRequest: [app.authenticate],
-  }, async () => {
-    return { users: await listUsers() };
+  }, async (request) => {
+    const limit = request.query.limit ? parseInt(request.query.limit, 10) : undefined;
+    const offset = request.query.offset ? parseInt(request.query.offset, 10) : undefined;
+    const result = await listUsers(limit, offset);
+    return { users: result.users, total: result.total };
   });
 }

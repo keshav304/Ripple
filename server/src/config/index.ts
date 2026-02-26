@@ -5,7 +5,13 @@ export const config = {
     connectionString: process.env.DATABASE_URL || 'postgresql://nodex:nodex@localhost:5432/nodex',
   },
   auth: {
-    jwtSecret: process.env.JWT_SECRET || 'change-me-in-production-please',
+    jwtSecret: (() => {
+      const secret = process.env.JWT_SECRET;
+      if (!secret && process.env.NODE_ENV === 'production') {
+        throw new Error('JWT_SECRET environment variable is required in production. Set a strong, unique secret.');
+      }
+      return secret || 'change-me-in-production-please';
+    })(),
     jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   },
   server: {

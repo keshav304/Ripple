@@ -169,7 +169,10 @@ CREATE TABLE dependency_edges (
   acked_at      TIMESTAMPTZ,
   
   -- Prevent duplicate edges between same pair
-  UNIQUE (from_node_id, to_node_id)
+  UNIQUE (from_node_id, to_node_id),
+  
+  -- Prevent self-referential edges
+  CONSTRAINT chk_dependency_no_self CHECK (from_node_id <> to_node_id)
 );
 
 -- Bidirectional indexes (both directions are core queries)
@@ -183,14 +186,14 @@ CREATE INDEX idx_edges_mode ON dependency_edges(mode);
 -- ============================================================
 CREATE TABLE impact_events (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  node_id       UUID NOT NULL REFERENCES nodes(id) ON DELETE CASCADE,
+  node_id       UUID REFERENCES nodes(id) ON DELETE SET NULL,
   node_version  BIGINT NOT NULL,
   event_type    VARCHAR(40) NOT NULL,
   -- e.g.: 'status_changed', 'dependency_created', 'dependency_resolved',
   --       'owner_changed', 'context_changed', 'ack_pending', 'ack_received'
   old_value     JSONB,
   new_value     JSONB,
-  actor_id      UUID REFERENCES users(id),
+  actor_id      UUID REFERENCES users(id) ON DELETE SET NULL,
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

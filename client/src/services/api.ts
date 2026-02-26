@@ -24,6 +24,15 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     throw new Error(body.error || `Request failed: ${res.status}`);
   }
 
+  if (res.status === 204 || res.headers.get('Content-Length') === '0') {
+    return null as T;
+  }
+
+  const contentType = res.headers.get('Content-Type');
+  if (!contentType || !contentType.includes('application/json')) {
+    return null as T;
+  }
+
   return res.json();
 }
 
@@ -116,10 +125,10 @@ export const edges = {
       method: 'POST',
       body: JSON.stringify({ fromNodeId, toNodeId }),
     }),
-  markBlocked: (blockedNodeId: string, blockerNodeId: string) =>
+  markBlocked: (blockedNodeId: string, blockerNodeId: string, context?: string) =>
     request<{ edge: any; nodeUpdated: boolean }>('/edges/block', {
       method: 'POST',
-      body: JSON.stringify({ blockedNodeId, blockerNodeId }),
+      body: JSON.stringify({ blockedNodeId, blockerNodeId, ...(context ? { context } : {}) }),
     }),
   acknowledge: (edgeId: string) =>
     request<{ edge: any }>(`/edges/${edgeId}/ack`, { method: 'POST' }),

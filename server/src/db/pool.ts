@@ -10,9 +10,23 @@ export const pool = new Pool({
   connectionTimeoutMillis: 5000,
 });
 
+let poolErrorCount = 0;
+const POOL_ERROR_THRESHOLD = 5;
+const POOL_ERROR_WINDOW_MS = 60_000;
+let poolErrorWindowStart = Date.now();
+
 pool.on('error', (err) => {
   console.error('Unexpected database pool error:', err);
-  process.exit(1);
+  const now = Date.now();
+  if (now - poolErrorWindowStart > POOL_ERROR_WINDOW_MS) {
+    poolErrorCount = 0;
+    poolErrorWindowStart = now;
+  }
+  poolErrorCount++;
+  if (poolErrorCount >= POOL_ERROR_THRESHOLD) {
+    console.error(`Pool error threshold (${POOL_ERROR_THRESHOLD}) exceeded within ${POOL_ERROR_WINDOW_MS}ms window. Exiting.`);
+    process.exit(1);
+  }
 });
 
 /** Run a single query against the pool */
@@ -39,7 +53,11 @@ export async function transaction<T>(
     await client.query('COMMIT');
     return result;
   } catch (err) {
-    await client.query('ROLLBACK');
+    try {
+      await client.query('ROLLBACK');
+    } catch (rollbackErr) {
+      console.error('ROLLBACK failed during transaction error handling:', rollbackErr);
+    }
     throw err;
   } finally {
     client.release();
