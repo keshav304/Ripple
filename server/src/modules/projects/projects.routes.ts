@@ -1,0 +1,80 @@
+import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+import { z } from 'zod';
+import {
+  createProject,
+  getProject,
+  listProjects,
+  updateProjectSettings,
+  addProjectMember,
+  getProjectMembers,
+} from './projects.service.js';
+
+const createProjectSchema = z.object({
+  name: z.string().min(1).max(120),
+  context: z.string().max(300).optional(),
+  requireDependentAck: z.boolean().optional(),
+  preventPrematureStart: z.boolean().optional(),
+  requireBlockerResolutionForDone: z.boolean().optional(),
+  maxDependencyDepth: z.number().int().min(1).max(100).optional(),
+});
+
+const updateSettingsSchema = z.object({
+  requireDependentAck: z.boolean().optional(),
+  preventPrematureStart: z.boolean().optional(),
+  requireBlockerResolutionForDone: z.boolean().optional(),
+  maxDependencyDepth: z.number().int().min(1).max(100).optional(),
+});
+
+const addMemberSchema = z.object({
+  userId: z.string().uuid(),
+  role: z.enum(['admin', 'member']).optional(),
+});
+
+export async function projectRoutes(app: FastifyInstance) {
+  // All project routes require auth
+  app.addHook('onRequest', app.authenticate);
+
+  // Create project
+  app.post('/api/projects', async (request: FastifyRequest, reply: FastifyReply) => {
+    const body = createProjectSchema.parse(request.body);
+    const result = await createProject({
+      ...body,
+      ownerId: request.user.id,
+    });
+    return reply.status(201).send(result);
+  });
+
+  // List user's projects
+  app.get('/api/projects', async (request: FastifyRequest) => {
+    const projects = await listProjects(request.user.id);
+    return { projects };
+  });
+
+  // Get single project
+  app.get('/api/projects/:id', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    const project = await getProject(request.params.id);
+    if (!project) return reply.status(404).send({ error: 'Project not found' });
+    return { project };
+  });
+
+  // Update project enforcement settings
+  app.patch('/api/projects/:id/settings', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    const body = updateSettingsSchema.parse(request.body);
+    const project = await updateProjectSettings(request.params.id, body);
+    if (!project) return reply.status(404).send({ error: 'Project not found' });
+    return { project };
+  });
+
+  // Add member to project
+  app.post('/api/projects/:id/members', async (request: FastifyRequest<{ Params: { id: string } }>, reply: FastifyReply) => {
+    const body = addMemberSchema.parse(request.body);
+    await addProjectMember(request.params.id, body.userId, body.role);
+    return reply.status(201).send({ success: true });
+  });
+
+  // List project members
+  app.get('/api/projects/:id/members', async (request: FastifyRequest<{ Params: { id: string } }>) => {
+    const members = await getProjectMembers(request.params.id);
+    return { members };
+  });
+}

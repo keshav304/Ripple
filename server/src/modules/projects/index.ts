@@ -1,0 +1,10 @@
+export { projectRoutes } from './projects.routes.js';
+export {
+  createProject,
+  getProject,
+  listProjects,
+  updateProjectSettings,
+  addProjectMember,
+  getProjectMembers,
+} from './projects.service.js';
+export type { Project } from './projects.service.js';
