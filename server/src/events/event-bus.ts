@@ -239,7 +239,9 @@ class EventBus {
             `UPDATE failed_events SET resolved_at = now()
              WHERE id = $1 AND resolved_at IS NULL`,
             [entry.id]
-          ).catch(() => { /* best effort */ });
+          ).catch((dbErr) => {
+            console.error(`[EventBus] Failed to mark entry ${entry.id} as resolved in DB:`, dbErr);
+          });
           console.log(`[EventBus] Retry succeeded for "${entry.handlerName}" (${entry.event.type})`);
         } catch (err) {
           const errorMessage = err instanceof Error ? err.message : String(err);
@@ -261,7 +263,9 @@ class EventBus {
               `UPDATE failed_events SET retry_count = $1, error_message = $2
                WHERE id = $3 AND resolved_at IS NULL`,
               [entry.retryCount, errorMessage, entry.id]
-            ).catch(() => { /* best effort */ });
+            ).catch((dbErr) => {
+              console.error(`[EventBus] Failed to update abandoned entry ${entry.id} in DB:`, dbErr);
+            });
             toRemove.add(entry);
           }
         }

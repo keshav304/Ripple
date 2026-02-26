@@ -34,23 +34,47 @@ async function migrate() {
     }
 
     const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf-8');
-    const client = await pool.connect();
-    try {
-      await client.query('BEGIN');
-      await client.query(sql);
-      await client.query('INSERT INTO _migrations (name) VALUES ($1)', [file]);
-      await client.query('COMMIT');
-      console.log(`  ✓ ${file} (applied)`);
-    } catch (err) {
+
+    // Detect non-transactional migrations (e.g. CREATE INDEX CONCURRENTLY)
+    // via the "-- migrate: no-transaction" directive in the file header.
+    const noTransaction = /^--\s*migrate:\s*no-transaction/m.test(sql);
+
+    if (noTransaction) {
+      // Run each statement outside a transaction so CONCURRENTLY works.
+      // Split on semicolons, filtering out empty/comment-only fragments.
+      const statements = sql
+        .split(/;\s*$/m)
+        .map(s => s.trim())
+        .filter(s => s.length > 0 && !/^--/.test(s.replace(/\s+/g, ' ')));
       try {
-        await client.query('ROLLBACK');
-      } catch (rollbackErr) {
-        console.error(`  ✗ ${file} ROLLBACK FAILED:`, rollbackErr);
+        for (const stmt of statements) {
+          await pool.query(stmt);
+        }
+        await pool.query('INSERT INTO _migrations (name) VALUES ($1)', [file]);
+        console.log(`  ✓ ${file} (applied, no-transaction)`);
+      } catch (err) {
+        console.error(`  ✗ ${file} FAILED (no-transaction):`, err);
+        throw err;
       }
-      console.error(`  ✗ ${file} FAILED:`, err);
-      throw err;
-    } finally {
-      client.release();
+    } else {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query(sql);
+        await client.query('INSERT INTO _migrations (name) VALUES ($1)', [file]);
+        await client.query('COMMIT');
+        console.log(`  ✓ ${file} (applied)`);
+      } catch (err) {
+        try {
+          await client.query('ROLLBACK');
+        } catch (rollbackErr) {
+          console.error(`  ✗ ${file} ROLLBACK FAILED:`, rollbackErr);
+        }
+        console.error(`  ✗ ${file} FAILED:`, err);
+        throw err;
+      } finally {
+        client.release();
+      }
     }
   }
 

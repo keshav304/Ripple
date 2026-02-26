@@ -4,7 +4,9 @@ function getToken(): string | null {
   return localStorage.getItem('nodex_token');
 }
 
-async function request<T>(path: string, options: RequestInit = {}, allowEmpty = false): Promise<T> {
+async function request<T>(path: string, options?: RequestInit, allowEmpty?: false): Promise<T>;
+async function request<T>(path: string, options: RequestInit, allowEmpty: true): Promise<T | undefined>;
+async function request<T>(path: string, options: RequestInit = {}, allowEmpty = false): Promise<T | undefined> {
   const token = getToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -28,7 +30,7 @@ async function request<T>(path: string, options: RequestInit = {}, allowEmpty = 
     if (!allowEmpty) {
       throw new Error(`Expected JSON response but received empty body (status ${res.status}) from ${path}`);
     }
-    return undefined as unknown as T;
+    return undefined;
   }
 
   const contentType = res.headers.get('Content-Type');
@@ -36,7 +38,7 @@ async function request<T>(path: string, options: RequestInit = {}, allowEmpty = 
     if (!allowEmpty) {
       throw new Error(`Expected JSON response but received Content-Type "${contentType || 'none'}" from ${path}`);
     }
-    return undefined as unknown as T;
+    return undefined;
   }
 
   return res.json();

@@ -260,12 +260,16 @@ export async function markBlockedBy(
       edge = rows[0];
     }
 
-    // Read and lock current status for accurate audit
-    const { rows: statusRows } = await client.query<{ status: string }>(
-      'SELECT status FROM nodes WHERE id = $1 FOR UPDATE',
+    // Read and lock current status + project_id for accurate audit and event emission
+    const { rows: statusRows } = await client.query<{ status: string; project_id: string }>(
+      'SELECT status, project_id FROM nodes WHERE id = $1 FOR UPDATE',
       [fromNodeId]
     );
-    const oldStatus = statusRows[0]?.status || 'in_progress';
+    if (statusRows.length === 0) {
+      throw new Error(`Node ${fromNodeId} not found — cannot mark as blocked`);
+    }
+    const oldStatus = statusRows[0].status;
+    const projectId = statusRows[0].project_id;
 
     // Update the blocked node's status to 'blocked'
     const { rows: nodeRows } = await client.query(
@@ -308,7 +312,7 @@ export async function markBlockedBy(
       await eventBus.emit({
         type: 'node.status_changed',
         nodeId: fromNodeId,
-        projectId: (await client.query('SELECT project_id FROM nodes WHERE id = $1', [fromNodeId])).rows[0].project_id,
+        projectId,
         nodeVersion: nodeRows[0].version,
         oldStatus: 'in_progress',
         newStatus: 'blocked',

@@ -15,6 +15,11 @@ const loginSchema = z.object({
   password: z.string(),
 });
 
+const paginationSchema = z.object({
+  limit: z.coerce.number().int().min(1).max(100).optional(),
+  offset: z.coerce.number().int().min(0).optional(),
+});
+
 export async function authRoutes(app: FastifyInstance) {
   // Register
   app.post('/api/auth/register', async (request: FastifyRequest, reply: FastifyReply) => {
@@ -50,11 +55,6 @@ export async function authRoutes(app: FastifyInstance) {
   });
 
   // List all users (for assignment dropdowns)
-  const paginationSchema = z.object({
-    limit: z.coerce.number().int().min(1).max(100).optional(),
-    offset: z.coerce.number().int().min(0).optional(),
-  });
-
   app.get<{ Querystring: { limit?: string; offset?: string } }>('/api/users', {
     onRequest: [app.authenticate],
   }, async (request, reply) => {

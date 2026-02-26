@@ -187,7 +187,7 @@ CREATE INDEX idx_edges_mode ON dependency_edges(mode);
 CREATE TABLE impact_events (
   id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   node_id       UUID REFERENCES nodes(id) ON DELETE SET NULL,
-  node_version  BIGINT NOT NULL,
+  node_version  BIGINT,  -- nullable: cleared when node_id is set NULL on node deletion
   event_type    VARCHAR(40) NOT NULL,
   -- e.g.: 'status_changed', 'dependency_created', 'dependency_resolved',
   --       'owner_changed', 'context_changed', 'ack_pending', 'ack_received'
@@ -197,9 +197,26 @@ CREATE TABLE impact_events (
   created_at    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- Clear node_version when node_id becomes NULL (e.g. after node deletion)
+CREATE OR REPLACE FUNCTION clear_node_version_on_null()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.node_id IS NULL AND OLD.node_id IS NOT NULL THEN
+    NEW.node_version := NULL;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_clear_node_version
+  BEFORE UPDATE ON impact_events
+  FOR EACH ROW
+  EXECUTE FUNCTION clear_node_version_on_null();
+
 CREATE INDEX idx_events_node ON impact_events(node_id);
 CREATE INDEX idx_events_type ON impact_events(event_type);
 CREATE INDEX idx_events_created ON impact_events(created_at);
+CREATE INDEX idx_events_actor ON impact_events(actor_id);
 
 -- ============================================================
 -- NOTIFICATIONS (in-app, batched for digest)

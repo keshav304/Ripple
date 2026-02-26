@@ -163,17 +163,17 @@ export async function getProjectMembers(projectId: string): Promise<{ userId: st
 }
 
 export async function isProjectMember(projectId: string, userId: string): Promise<boolean> {
-  const { rows } = await query<{ user_id: string }>(
-    'SELECT user_id FROM project_members WHERE project_id = $1 AND user_id = $2',
+  const { rows } = await query<{ exists: boolean }>(
+    'SELECT EXISTS(SELECT 1 FROM project_members WHERE project_id = $1 AND user_id = $2) AS exists',
     [projectId, userId]
   );
-  return rows.length > 0;
+  return rows[0].exists;
 }
 
 export async function isProjectOwner(projectId: string, userId: string): Promise<boolean> {
-  const { rows } = await query<{ owner_id: string }>(
-    'SELECT owner_id FROM projects WHERE id = $1 AND owner_id = $2',
+  const { rows } = await query<{ exists: boolean }>(
+    'SELECT EXISTS(SELECT 1 FROM projects WHERE id = $1 AND owner_id = $2) AS exists',
     [projectId, userId]
   );
-  return rows.length > 0;
+  return rows[0].exists;
 }

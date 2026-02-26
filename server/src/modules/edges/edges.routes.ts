@@ -26,6 +26,10 @@ const changeBlockerSchema = z.object({
   newBlockerNodeId: z.string().uuid(),
 });
 
+const staleEdgesQuerySchema = z.object({
+  projectId: z.string().uuid().optional(),
+});
+
 export async function edgeRoutes(app: FastifyInstance) {
   app.addHook('onRequest', app.authenticate);
 
@@ -106,14 +110,11 @@ export async function edgeRoutes(app: FastifyInstance) {
 
   // Get stale edges (pending edges that may no longer be relevant)
   app.get('/api/edges/stale', async (request: FastifyRequest<{ Querystring: { projectId?: string } }>, reply: FastifyReply) => {
-    const projectId = request.query.projectId;
-    if (projectId !== undefined) {
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      if (!uuidRegex.test(projectId)) {
-        return reply.status(400).send({ error: 'Invalid projectId: must be a valid UUID' });
-      }
+    const validation = staleEdgesQuerySchema.safeParse(request.query);
+    if (!validation.success) {
+      return reply.status(400).send({ error: 'Invalid query parameters', details: validation.error.issues });
     }
-    const edges = await findStaleEdges(projectId);
+    const edges = await findStaleEdges(validation.data.projectId);
     return { edges };
   });
 }

@@ -124,10 +124,7 @@ export async function nodeRoutes(app: FastifyInstance) {
       if (!node) return reply.status(404).send({ error: 'Node not found' });
       return { node };
     } catch (err: any) {
-      if (err instanceof ConflictError) {
-        return reply.status(err.statusCode).send({ error: err.message });
-      }
-      if (err instanceof ForbiddenTransitionError) {
+      if (err instanceof ConflictError || err instanceof ForbiddenTransitionError) {
         return reply.status(err.statusCode).send({ error: err.message });
       }
       throw err;

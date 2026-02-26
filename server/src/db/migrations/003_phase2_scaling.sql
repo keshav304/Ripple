@@ -22,7 +22,15 @@ ALTER TABLE projects
 ALTER TABLE dependency_edges
   ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ;
 
--- Backfill existing rows in batches to avoid long locks and WAL bloat
+-- Backfill existing rows in batches.
+-- NOTE: This DO block executes inside migrate.ts's BEGIN/COMMIT wrapper, so
+-- the entire loop is a single transaction — there are no incremental commits,
+-- SKIP LOCKED is inert (same txn holds all locks), and WAL is not reduced.
+-- The batching only limits the size of each individual UPDATE plan/sort and
+-- provides per-batch RAISE NOTICE progress logging, which is useful for
+-- observability on large tables.  For true incremental commits on very large
+-- production backfills, run the loop externally (e.g. a script that issues
+-- separate transactions per batch).
 DO $$
 DECLARE
   _batch_size INT := 1000;
@@ -35,14 +43,10 @@ BEGIN
        SELECT id FROM dependency_edges
         WHERE updated_at IS NULL
         LIMIT _batch_size
-        FOR UPDATE SKIP LOCKED
      );
     GET DIAGNOSTICS _updated = ROW_COUNT;
     EXIT WHEN _updated = 0;
     RAISE NOTICE 'Backfilled % rows in dependency_edges.updated_at', _updated;
-    -- Each iteration commits implicitly when run outside an explicit txn;
-    -- inside migrate.ts's BEGIN/COMMIT wrapper the whole DO block is atomic,
-    -- but the chunking still prevents a single enormous UPDATE plan.
   END LOOP;
 END
 $$;

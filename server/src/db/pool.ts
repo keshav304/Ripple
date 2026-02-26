@@ -24,8 +24,10 @@ pool.on('error', (err) => {
   }
   poolErrorCount++;
   if (poolErrorCount >= POOL_ERROR_THRESHOLD) {
-    console.error(`Pool error threshold (${POOL_ERROR_THRESHOLD}) exceeded within ${POOL_ERROR_WINDOW_MS}ms window. Exiting.`);
-    process.exit(1);
+    console.error(`Pool error threshold (${POOL_ERROR_THRESHOLD}) exceeded within ${POOL_ERROR_WINDOW_MS}ms window. Initiating graceful shutdown.`);
+    // Emit SIGTERM to trigger the app-level shutdown handler (index.ts)
+    // which gracefully stops cron jobs, the event bus, Fastify, and the pool.
+    process.kill(process.pid, 'SIGTERM');
   }
 });
 

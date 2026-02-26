@@ -7,6 +7,7 @@ export class ConflictError extends Error {
   readonly name = 'ConflictError';
   constructor(message: string) {
     super(message);
+    Object.setPrototypeOf(this, ConflictError.prototype);
   }
 }
 
@@ -15,5 +16,6 @@ export class ForbiddenTransitionError extends Error {
   readonly name = 'ForbiddenTransitionError';
   constructor(message: string) {
     super(message);
+    Object.setPrototypeOf(this, ForbiddenTransitionError.prototype);
   }
 }

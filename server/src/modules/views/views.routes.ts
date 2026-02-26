@@ -1,18 +1,24 @@
 import { FastifyInstance, FastifyRequest } from 'fastify';
 import { getMyBlockers, getWaitingOnMe, getProjectHealth } from './views.service.js';
 
+const MAX_DEPTH = 100;
+
+function parseMaxDepth(raw: string | undefined): number | undefined | 'invalid' {
+  if (raw === undefined) return undefined;
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num < 0) return 'invalid';
+  if (num > MAX_DEPTH) return 'invalid';
+  return num;
+}
+
 export async function viewRoutes(app: FastifyInstance) {
   app.addHook('onRequest', app.authenticate);
 
   // "What am I waiting on?" — transitive root-blocker chain
   app.get('/api/views/my-blockers', async (request: FastifyRequest<{ Querystring: { maxDepth?: string } }>, reply) => {
-    let maxDepth: number | undefined;
-    if (request.query.maxDepth !== undefined) {
-      const parsed = parseInt(request.query.maxDepth, 10);
-      if (!Number.isFinite(parsed) || parsed < 0) {
-        return reply.status(400).send({ error: 'maxDepth must be a non-negative integer' });
-      }
-      maxDepth = parsed;
+    const maxDepth = parseMaxDepth(request.query.maxDepth);
+    if (maxDepth === 'invalid') {
+      return reply.status(400).send({ error: `maxDepth must be an integer between 0 and ${MAX_DEPTH}` });
     }
     const blockers = await getMyBlockers(request.user.id, maxDepth);
     return { blockers, count: blockers.length };
@@ -20,13 +26,9 @@ export async function viewRoutes(app: FastifyInstance) {
 
   // "Who is blocked on my work?" — with downstream impact count
   app.get('/api/views/waiting-on-me', async (request: FastifyRequest<{ Querystring: { maxDepth?: string } }>, reply) => {
-    let maxDepth: number | undefined;
-    if (request.query.maxDepth !== undefined) {
-      const parsed = parseInt(request.query.maxDepth, 10);
-      if (!Number.isFinite(parsed) || parsed < 0) {
-        return reply.status(400).send({ error: 'maxDepth must be a non-negative integer' });
-      }
-      maxDepth = parsed;
+    const maxDepth = parseMaxDepth(request.query.maxDepth);
+    if (maxDepth === 'invalid') {
+      return reply.status(400).send({ error: `maxDepth must be an integer between 0 and ${MAX_DEPTH}` });
     }
     const waiting = await getWaitingOnMe(request.user.id, maxDepth);
     return { waiting, count: waiting.length };
