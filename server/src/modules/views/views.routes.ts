@@ -1,12 +1,12 @@
 import { FastifyInstance, FastifyRequest } from 'fastify';
 import { getMyBlockers, getWaitingOnMe, getProjectHealth } from './views.service.js';
 
-const MAX_DEPTH = 100;
+export const MAX_DEPTH = 100;
 
-function parseMaxDepth(raw: string | undefined): number | undefined | 'invalid' {
+export function parseMaxDepth(raw: string | undefined): number | undefined | 'invalid' {
   if (raw === undefined) return undefined;
+  if (!/^\d+$/.test(raw)) return 'invalid';
   const num = Number(raw);
-  if (!Number.isInteger(num) || num < 0) return 'invalid';
   if (num > MAX_DEPTH) return 'invalid';
   return num;
 }
